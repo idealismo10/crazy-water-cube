@@ -23,14 +23,27 @@
   --accent: #0c8ce9;
   --page-bg: #eaf4fa;
   --page-ink: #0c1a26;
-  --glass-bg: rgba(255, 255, 255, 0.5);
-  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg: rgba(255, 255, 255, 0.4);
+  --glass-bg-strong: rgba(255, 255, 255, 0.6);
   --glass-edge: rgba(255, 255, 255, 0.75);
   --glass-shadow: 0 26px 60px -28px rgba(20, 60, 90, 0.45);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%);
-  --blur: saturate(170%) blur(22px);
-  --board-bg: rgba(255, 255, 255, 0.4);
+  --glass-inset: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 var(--glass-thick),
+    inset 1px 0 0 var(--rim-cool), inset -1px 0 0 var(--rim-warm);
+  /* 液态玻璃质感层：斜边（顶亮 / 底厚 / 左冷 / 右暖）+ 颗粒强度 */
+  --edge-hi: rgba(255, 255, 255, 1);
+  --edge-mid: rgba(196, 228, 246, 0.55);
+  --edge-bounce: rgba(255, 255, 255, 0.9);
+  --rim-cool: rgba(96, 196, 255, 0.8);
+  --rim-warm: rgba(255, 190, 130, 0.3);
+  --glass-thick: rgba(16, 52, 84, 0.14);
+  --grain-opacity: 0.09;
+  /* 散景光斑：给玻璃一点真正可折射的内容 */
+  --bokeh-a: rgba(34, 170, 240, 0.55);
+  --bokeh-b: rgba(20, 200, 190, 0.42);
+  --bokeh-c: rgba(201, 169, 107, 0.34);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 54%);
+  --blur: saturate(200%) contrast(1.04) blur(22px);
+  --board-bg: rgba(255, 255, 255, 0.3);
   --board-edge: rgba(255, 255, 255, 0.6);
   --board-shadow: 0 30px 70px -34px rgba(16, 50, 80, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --cell-bg: rgba(255, 255, 255, 0.3);
@@ -76,9 +89,9 @@
   --caustic: rgba(255, 255, 255, 0.16);
   --intro-veil: radial-gradient(
     120% 90% at 50% 0%,
-    rgba(255, 255, 255, 0.74),
-    rgba(226, 242, 251, 0.9) 58%,
-    rgba(214, 236, 250, 0.96)
+    rgba(255, 255, 255, 0.5),
+    rgba(226, 242, 251, 0.72) 58%,
+    rgba(214, 236, 250, 0.84)
   );
 }
 
@@ -91,14 +104,25 @@
     --accent: #4fb8ff;
     --page-bg: #06121a;
     --page-ink: #eaf6ff;
-    --glass-bg: rgba(16, 32, 44, 0.55);
-    --glass-bg-strong: rgba(22, 42, 56, 0.76);
+    --glass-bg: rgba(16, 32, 44, 0.5);
+    --glass-bg-strong: rgba(22, 42, 56, 0.68);
     --glass-edge: rgba(255, 255, 255, 0.14);
     --glass-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
-    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%);
-    --blur: saturate(150%) blur(26px);
-    --board-bg: rgba(12, 26, 36, 0.6);
+    --glass-inset: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      inset 1px 0 0 var(--rim-cool), inset -1px 0 0 var(--rim-warm);
+    --edge-hi: rgba(255, 255, 255, 0.55);
+    --edge-mid: rgba(120, 180, 220, 0.12);
+    --edge-bounce: rgba(255, 255, 255, 0.3);
+    --rim-cool: rgba(120, 200, 255, 0.55);
+    --rim-warm: rgba(255, 200, 150, 0.2);
+    --glass-thick: rgba(0, 0, 0, 0.35);
+    --grain-opacity: 0.11;--grain-opacity: 0.11;
+    --grain-opacity: 0.11;--bokeh-a: rgba(46, 170, 240, 0.45);
+    --grain-opacity: 0.11;--bokeh-b: rgba(26, 200, 190, 0.34);
+    --grain-opacity: 0.11;--bokeh-c: rgba(230, 180, 90, 0.24);
+    --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 56%);
+    --blur: saturate(185%) contrast(1.08) blur(26px);
+    --board-bg: rgba(12, 26, 36, 0.5);
     --board-edge: rgba(255, 255, 255, 0.12);
     --board-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     --cell-bg: rgba(255, 255, 255, 0.045);
@@ -142,9 +166,9 @@
     --caustic: rgba(120, 200, 255, 0.1);
     --intro-veil: radial-gradient(
       120% 90% at 50% 0%,
-      rgba(22, 52, 76, 0.74),
-      rgba(6, 18, 26, 0.92) 58%,
-      rgba(4, 12, 18, 0.97)
+      rgba(22, 52, 76, 0.58),
+      rgba(6, 18, 26, 0.8) 58%,
+      rgba(4, 12, 18, 0.9)
     );
   }
 }
@@ -156,14 +180,25 @@
   --accent: #4fb8ff;
   --page-bg: #06121a;
   --page-ink: #eaf6ff;
-  --glass-bg: rgba(16, 32, 44, 0.55);
-  --glass-bg-strong: rgba(22, 42, 56, 0.76);
+  --glass-bg: rgba(16, 32, 44, 0.5);
+  --glass-bg-strong: rgba(22, 42, 56, 0.68);
   --glass-edge: rgba(255, 255, 255, 0.14);
   --glass-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%);
-  --blur: saturate(150%) blur(26px);
-  --board-bg: rgba(12, 26, 36, 0.6);
+  --glass-inset: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    inset 1px 0 0 var(--rim-cool), inset -1px 0 0 var(--rim-warm);
+  --edge-hi: rgba(255, 255, 255, 0.55);
+  --edge-mid: rgba(120, 180, 220, 0.12);
+  --edge-bounce: rgba(255, 255, 255, 0.3);
+  --rim-cool: rgba(120, 200, 255, 0.55);
+  --rim-warm: rgba(255, 200, 150, 0.2);
+  --glass-thick: rgba(0, 0, 0, 0.35);
+  --grain-opacity: 0.11;--grain-opacity: 0.11;
+  --grain-opacity: 0.11;--bokeh-a: rgba(46, 170, 240, 0.45);
+  --grain-opacity: 0.11;--bokeh-b: rgba(26, 200, 190, 0.34);
+  --grain-opacity: 0.11;--bokeh-c: rgba(230, 180, 90, 0.24);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 56%);
+  --blur: saturate(185%) contrast(1.08) blur(26px);
+  --board-bg: rgba(12, 26, 36, 0.5);
   --board-edge: rgba(255, 255, 255, 0.12);
   --board-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --cell-bg: rgba(255, 255, 255, 0.045);
@@ -207,9 +242,9 @@
   --caustic: rgba(120, 200, 255, 0.1);
   --intro-veil: radial-gradient(
     120% 90% at 50% 0%,
-    rgba(22, 52, 76, 0.74),
-    rgba(6, 18, 26, 0.92) 58%,
-    rgba(4, 12, 18, 0.97)
+    rgba(22, 52, 76, 0.58),
+    rgba(6, 18, 26, 0.8) 58%,
+    rgba(4, 12, 18, 0.9)
   );
 }
 
@@ -1343,6 +1378,7 @@ button {
 }
 
 .pill {
+  position: relative;
   flex: 1;
   min-width: 0;
   padding: clamp(9px, 2.4vw, 11px) clamp(6px, 2vw, 14px);
@@ -3183,6 +3219,115 @@ button {
   .intro__hook,
   .intro__hint {
     display: none;
+  }
+}
+
+/* ============================================================
+   液态玻璃质感层（纯 CSS，零依赖、零图片、不外链）
+   - 颗粒：全局一层 feTurbulence，去掉塑料感（只铺在背景层，不压文字）
+   - 斜边：1px 渐变描边，顶左最亮 → 中段最暗 → 右下反弹光
+   - 弹簧按压：linear() 多段回弹
+   全部可选层都包在 @supports 里：老浏览器不支持时整层不出现，
+   绝不会退化成一块实色（mask-composite 不支持的浏览器会把双层 mask 取并集）。
+   ============================================================ */
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* 散景光斑：三层大半径径向渐变，纯 transform 漂移。
+   不使用 filter，只多一个合成图层；玻璃的 backdrop-filter 才吸得到内容。 */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(72vmax 62vmax at 10% 18%, var(--bokeh-a), transparent 64%),
+    radial-gradient(64vmax 56vmax at 88% 34%, var(--bokeh-b), transparent 62%),
+    radial-gradient(86vmax 64vmax at 50% 96%, var(--bokeh-c), transparent 66%);
+  animation: bokeh-drift 48s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bokeh-drift {
+  from {
+    transform: translate3d(-2%, 1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, -2%, 0) scale(1.07);
+  }
+}
+
+.pill,
+.panel,
+.intro__card,
+.score {
+  position: relative;
+}
+
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .pill::before,
+  .panel::after,
+  .intro__card::after,
+  .score::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0) 60%,
+        var(--glass-thick) 100%
+      ),
+      radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, 0.92), transparent 60%),
+      linear-gradient(155deg, var(--rim-cool), var(--rim-warm) 52%, var(--rim-cool));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* 主按钮的镜面更亮一档，和普通 pill 拉开层次 */
+  .pill--primary::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 1),
+        rgba(255, 255, 255, 0) 34%,
+        rgba(255, 255, 255, 0) 64%,
+        rgba(0, 24, 48, 0.28) 100%
+      ),
+      radial-gradient(120% 70% at 20% 0%, rgba(255, 255, 255, 0.98), transparent 64%),
+      linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.7),
+        rgba(255, 255, 255, 0.15) 52%,
+        rgba(255, 255, 255, 0.6)
+      );
+  }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .pill {
+    transition: transform 520ms linear(0, 0.3 9%, 0.86 26%, 1.045 44%, 0.986 62%, 1.008 78%, 1),
+      background 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  }
+
+  .pill:active:not(:disabled) {
+    transform: scale(0.965);
+    transition: transform 90ms var(--ease-out), background 160ms ease, box-shadow 160ms ease,
+      opacity 160ms ease;
   }
 }
 
