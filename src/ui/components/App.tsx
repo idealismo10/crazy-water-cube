@@ -17,7 +17,7 @@ export function App({ controller }: { controller: Controller }) {
     <>
       <Scene />
       {/* 开场屏打开时，对局屏整体不可聚焦、不响应 */}
-      <div className="shell" inert={snap.introOpen || undefined}>
+      <div className={snap.introOpen ? 'shell shell--hidden' : 'shell'} inert={snap.introOpen || undefined}>
         <Hud snap={snap} />
         <Board controller={controller} snap={snap} />
         <Toolbar controller={controller} snap={snap} />

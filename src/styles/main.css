@@ -1108,7 +1108,8 @@ button {
   width: min(100%, 440px);
   padding: 24px 22px 20px;
   border-radius: 34px;
-  background: var(--intro-card-bg);
+  /* 用不透明底：90% 不透明时底下的棋盘和 HUD 会从卡片里透出来，和文字叠在一起 */
+  background: var(--intro-card-solid);
   border: 1px solid var(--panel-edge);
   box-shadow: var(--panel-shadow);
   text-align: center;
@@ -1150,9 +1151,20 @@ button {
   width: 100%;
   margin: 6px 0 0;
 }
-@media (max-width: 360px) {
+@media (max-width: 340px) {
   .intro__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* 360 宽：两个次要按钮挤进一行，卡片矮一截（原来各占一行 + 统计两列，白白多出约 120px） */
+@media (max-width: 360px) {
+  .intro__secondary {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .intro__secondary button {
+    padding-inline: 12px;
+    font-size: 14px;
   }
   /* 320 宽时品牌区只剩 108px，标题会被计分卡盖住：收紧计分卡、缩小标题、合成链允许换行 */
   .hud {
@@ -1250,6 +1262,39 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+}
+/* 开场屏打开时把对局屏整块藏起来（它本来就是 inert）：卡片不透明之后，
+   底下的棋盘和 HUD 仍然会从按钮的玻璃画布里被折射出来。 */
+.shell--hidden {
+  visibility: hidden;
+}
+
+/* 开场屏三个按钮不用玻璃画布。
+   画布比按钮大一圈（主按钮向下多出 55px），会把相邻按钮折射进来，
+   在按钮外面形成拱形 / 弧线；overflow、clip-path 都裁不掉，只有隐藏画布才消失。
+   改成纯 CSS 外观：主按钮蓝色渐变，次要按钮半透明胶囊（浅色深色都用中性灰）。 */
+/* 注意优先级：玻璃 SDK 运行时会注入
+   [data-glass-host][data-glass-ready] { background: none !important; border-color: transparent !important;
+   box-shadow: none !important; backdrop-filter: none !important }（0,2,0），
+   所以这里的选择器必须带上 [data-glass-host] 把优先级提上去，否则底色会被压掉。 */
+.intro__actions button[data-glass-host] canvas,
+.intro__actions button canvas {
+  display: none !important;
+}
+.intro__actions .intro__start[data-glass-host],
+.intro__actions .intro__start {
+  background: linear-gradient(180deg, #5ccbff 0%, #1f9cf0 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 28px -16px rgba(8, 110, 220, 0.95) !important;
+}
+.intro__secondary button[data-glass-host],
+.intro__secondary button {
+  background: rgba(128, 150, 170, 0.16) !important;
+  border: 1px solid rgba(128, 150, 170, 0.38) !important;
+  color: var(--ink) !important;
 }
 .intro__hint {
   margin: 2px 0 0;
