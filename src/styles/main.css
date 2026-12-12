@@ -78,6 +78,18 @@
   --focus-ring: 0 0 0 3px rgba(12, 140, 233, 0.38);
 }
 
+/* 视口高度：旧内核（iOS < 15.4、微信旧内核）不认 dvh，用 vh 兜底；
+   认得就用 dvh（地址栏收起 / 展开时不会跳动）。
+   不用「同一属性写两遍」的写法——Tailwind 的压缩器会把它当冗余删掉。 */
+:root {
+  --app-h: 100vh;
+}
+@supports (height: 100dvh) {
+  :root {
+    --app-h: 100dvh;
+  }
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
   --ink: #eaf6ff;
@@ -179,7 +191,7 @@ button {
 .app {
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  min-height: var(--app-h);
 }
 
 /* 脚本未就绪 / 未开启 JS 时的静态首屏 */
@@ -188,7 +200,7 @@ button {
   justify-items: center;
   align-content: center;
   gap: 10px;
-  min-height: 100dvh;
+  min-height: var(--app-h);
   padding: 24px;
   text-align: center;
 }
@@ -332,7 +344,7 @@ button {
   gap: 10px;
   width: 100%;
   max-width: 560px;
-  min-height: 100dvh;
+  min-height: var(--app-h);
   margin: 0 auto;
   padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
     calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
@@ -499,7 +511,11 @@ button {
   --tile: 68px;
   --radius: 16px;
   position: relative;
-  width: min(100%, 520px, calc(100dvh - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  width: min(
+    100%,
+    520px,
+    calc(var(--app-h) - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
   aspect-ratio: 1 / 1;
   border-radius: calc(var(--pad) * 2.2);
   background: var(--board-bg);
@@ -511,7 +527,7 @@ button {
 }
 @media (orientation: landscape) and (max-height: 647px) and (min-width: 560px) {
   .board {
-    width: min(100%, 620px, calc(100dvh - 48px));
+    width: min(100%, 620px, calc(var(--app-h) - 48px));
   }
 }
 
@@ -525,7 +541,7 @@ button {
     width: min(
       100%,
       640px,
-      calc(100dvh - 168px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+      calc(var(--app-h) - 168px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
     );
   }
 }
@@ -1021,6 +1037,13 @@ button {
   justify-content: center;
   width: 100%;
 }
+/* 手机 / 平板：操作条按钮补到 44×44（SDK 最大档是 40px），手指不容易点偏 */
+@media (pointer: coarse) {
+  .toolbar__group > button {
+    height: 44px;
+    min-width: 44px;
+  }
+}
 .devbar {
   display: flex;
   flex-wrap: wrap;
@@ -1104,6 +1127,12 @@ button {
   gap: 8px;
   width: 100%;
   margin: 6px 0 0;
+}
+/* 手机宽度：合成链允许换行，别被挤成省略号 */
+@media (max-width: 480px) {
+  .hud__chain {
+    white-space: normal;
+  }
 }
 @media (max-width: 360px) {
   .intro__stats {

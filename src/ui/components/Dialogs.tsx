@@ -281,7 +281,7 @@ export function Dialogs({ controller, snap }: { controller: Controller; snap: Sn
   // 再用 seq 判断关闭事件是不是来自当前弹层，避免把刚打开的下一个弹层关掉。
   const seq = view?.seq ?? 0;
   const contentClass = full
-    ? 'dialog dialog--full !inset-0 !m-0 !h-dvh !max-h-none !w-screen !max-w-none !rounded-none !px-6 !pt-[calc(28px+env(safe-area-inset-top))] !pb-[calc(24px+env(safe-area-inset-bottom))]'
+    ? 'dialog dialog--full !inset-0 !m-0 h-screen !h-dvh !max-h-none !w-screen !max-w-none !rounded-none !px-6 !pt-[calc(28px+env(safe-area-inset-top))] !pb-[calc(24px+env(safe-area-inset-bottom))]'
     : 'dialog';
   const initialFocus =
     view && !view.focusFirst

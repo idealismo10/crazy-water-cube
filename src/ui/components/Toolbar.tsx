@@ -10,7 +10,7 @@ import { IconGuide, IconNewGame, IconSettings, IconUndo } from '../icons.tsx';
 export function Toolbar({ controller, snap }: { controller: Controller; snap: Snapshot }) {
   return (
     <nav className="toolbar" aria-label="对局操作">
-      <GlassButtonGroup aria-label="对局操作" className="toolbar__group">
+      <GlassButtonGroup aria-label="对局操作" size="lg" className="toolbar__group">
         <GlassButtonGroupItem
           reveal="新游戏"
           aria-label="新游戏"
