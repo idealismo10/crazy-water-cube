@@ -27,7 +27,14 @@ import {
   type GameState,
   type MoveResult,
 } from '../game/engine.ts';
-import { ABOUT_TEXT, GAME_NAME, GAME_VERSION, LEGACY_VERSION, REPO_LINKS } from '../game/meta.ts';
+import {
+  ABOUT_TEXT,
+  GAME_NAME,
+  GAME_VERSION,
+  LEGACY_VERSION,
+  REPO_LINKS,
+  VERSION_NOTES,
+} from '../game/meta.ts';
 import { createKV, type KV } from './storage.ts';
 import { createAudio, type AudioEngine } from './audio.ts';
 import {
@@ -307,6 +314,13 @@ export function createController(root: HTMLElement, options: AppOptions = {}): C
 
   function collectedCount(): number {
     return entries.filter((entry) => (codexCounts[entry.id] ?? 0) > 0).length;
+  }
+
+  /** v4.1.0 规则一：图鉴里已收录的词条 id（抽取时降权；不进存档） */
+  function collectedIds(): Set<string> {
+    const ids = new Set<string>();
+    for (const [id, count] of Object.entries(codexCounts)) if (count > 0) ids.add(id);
+    return ids;
   }
 
   function build(): Snapshot {
@@ -944,7 +958,7 @@ export function createController(root: HTMLElement, options: AppOptions = {}): C
         kind: 'update',
         eyebrow: '版本更新',
         title: '版本已更新',
-        text: versionChangeText(change),
+        text: versionChangeText(change, VERSION_NOTES),
         actions: [{ label: '开始玩', primary: true }],
         dismissible: false,
       },
@@ -1062,7 +1076,7 @@ export function createController(root: HTMLElement, options: AppOptions = {}): C
       : [];
     const before = cloneState(state);
     const mult = buffMultiplier(state.buffs);
-    const result = applyMove(state, dir, config, rng);
+    const result = applyMove(state, dir, config, rng, { collected: collectedIds() });
     if (!result.moved) {
       audio.play('invalid');
       nudge += 1;

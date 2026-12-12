@@ -73,7 +73,15 @@ export function detectVersionChange(
   return legacy === current ? null : { from: legacy, to: current };
 }
 
-/** 弹层里显示的文案：只显示版本号变动 */
-export function versionChangeText(change: VersionChange): string {
-  return `v${change.from} → v${change.to}`;
+/**
+ * 弹层里显示的文案：版本号变动；notes 里给当前版本写了更新说明就再附一行（v4.1.0 起）。
+ * 不传 notes 时只显示版本号（v4.0.0 及以前的行为）。
+ */
+export function versionChangeText(
+  change: VersionChange,
+  notes?: Readonly<Record<string, string>>,
+): string {
+  const base = `v${change.from} → v${change.to}`;
+  const note = notes?.[change.to];
+  return note ? `${base}\n${note}` : base;
 }

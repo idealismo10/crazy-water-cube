@@ -4,6 +4,8 @@
  *
  * 配对规则（单步内每枚方块最多参与一次合成，不连锁）：
  *   0. 传奇抽取优先：记赢赢 × 记赢赢 → 从传奇池随机抽一条（v3.0）
+ *   0.5 v4.1.0 规则三：记赢赢只认记赢赢（上面已接住）与「会成」（→ 记会成，B 例外），
+ *       与其它任何方块相撞都不合成
  *   1. 特殊配方优先：隋+军→水军、隋圆+军→隋军隋圆、隋+钢→水缸、记+赢²→记赢赢（无序匹配）
  *   2. 同级相碰：普通等级升一级；OLD FIVE 与词条级、任意两条词条 → 全池随机抽一条；
  *      传奇 × 传奇 → 再抽一条传奇（传奇不能与普通词条相合）
@@ -21,8 +23,15 @@ import {
   pointsForRank,
   type GameConfig,
 } from './config.ts';
-import { LEGACY_MISLABELED_MYTH_IDS, drawCodexEntry, type CodexEntry } from './codex.ts';
-import { matchMythRecipe, matchRecipe, specialProduct, type SpecialProduct } from './recipes.ts';
+import { LEGACY_MISLABELED_MYTH_IDS, drawCodexEntry, weightOf, type CodexEntry } from './codex.ts';
+import {
+  RECIPES,
+  matchMythRecipe,
+  matchRecipe,
+  specialProduct,
+  tileMatches,
+  type SpecialProduct,
+} from './recipes.ts';
 import { buffMultiplier, cloneBuffs, parseBuffs, tickBuffs, type Buff } from './buffs.ts';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
@@ -79,6 +88,12 @@ export interface CodexDraw {
   entryId: string;
   name: string;
   cell: number;
+}
+
+/** v4.1.0：只影响抽取权重、不进存档的运行时上下文 */
+export interface MoveOptions {
+  /** 图鉴里已收录的词条 id（规则一：已收录降权）；不传 = 空图鉴 */
+  readonly collected?: ReadonlySet<string>;
 }
 
 export interface MoveResult {
@@ -187,9 +202,47 @@ function spawnRandom(state: GameState, config: GameConfig, rng: Rng): Spawn | nu
   return { id: tile.id, rank, cell };
 }
 
-function drawEntry(config: GameConfig, rng: Rng): CodexEntry {
+const EMPTY_IDS: ReadonlySet<string> = new Set<string>();
+
+/**
+ * v4.1.0 规则二：棋盘上「等着配对」的词条，它的伙伴如果在随机抽取池里就加权。
+ *
+ * 只认两件事：
+ * - 「等着配对」的必须是**词条方块**（含特殊产物）；等级方块（军 / 赢² / 水³）不参与——
+ *   否则棋盘上永远有军，隋会被长期顶到上限。实际受影响的就只有钢 / Na / Li / 会成。
+ * - 伙伴必须是**随机抽取池里的词条**；等级方块与隐藏产物（记赢赢等）不在池子里，不加权。
+ */
+export function wantedPartners(config: GameConfig, state: GameState): Set<string> {
+  const wanted = new Set<string>();
+  const pool = config.codex?.entries;
+  if (!pool || pool.length === 0) return wanted;
+  const inPool = new Set(pool.map((entry) => entry.id));
+  for (const tile of state.cells) {
+    if (!tile || tile.variant === undefined) continue;
+    for (const recipe of RECIPES) {
+      const other = tileMatches(recipe.a, tile)
+        ? recipe.b
+        : tileMatches(recipe.b, tile)
+          ? recipe.a
+          : null;
+      if (other && 'variant' in other && inPool.has(other.variant)) wanted.add(other.variant);
+    }
+  }
+  return wanted;
+}
+
+/** 随机词条抽取：v4.1.0 起按「已收录降权 + 伙伴加权」后的动态权重抽 */
+function drawEntry(
+  config: GameConfig,
+  rng: Rng,
+  collected: ReadonlySet<string>,
+  wanted: ReadonlySet<string>,
+): CodexEntry {
   const entries = config.codex?.entries ?? [];
-  return drawCodexEntry(entries, rng);
+  // 图鉴全收录时所有条目同乘系数等于没变，直接跳过（省浮点误差）
+  const allCollected = entries.length > 0 && entries.every((entry) => collected.has(entry.id));
+  const known = allCollected ? EMPTY_IDS : collected;
+  return drawCodexEntry(entries, rng, (entry) => weightOf(entry, known, wanted));
 }
 
 /** 传奇池抽取（只有「记赢赢 × 记赢赢」和「传奇 × 传奇」会走到这里） */
@@ -210,11 +263,21 @@ type PairResult =
   | { kind: 'codex' }
   | null;
 
+/** 记赢赢的词条 id（真通关产物，v4.1.0 规则三的主角） */
+const JI_YING_YING = 'ji-ying-ying';
+/** 「记赢赢 + 会成」的产物 id：规则三里唯一放行的例外（B 方案） */
+const JI_HUI_CHENG = 'ji-hui-cheng';
+
 /** 两枚方块相撞能否合成：先传奇抽取配方，再特殊配方，再同级（词条级任意配对） */
 export function pairResult(config: GameConfig, a: Tile, b: Tile): PairResult {
   // 记赢赢 × 记赢赢 → 随机传奇（v3.0，优先于一切普通判定；未配置传奇池的自定义配置不启用）
   if ((config.codex?.myths?.length ?? 0) > 0 && matchMythRecipe(a, b)) return { kind: 'myth' };
   const product = matchRecipe(a, b);
+  // v4.1.0 规则三：记赢赢只认记赢赢（上面已接住）和「会成」（→ 记会成，B 例外）；
+  // 与其它任何方块（含普通词条）相撞都不合成。判负会因此提前，这是预期效果。
+  if (a.variant === JI_YING_YING || b.variant === JI_YING_YING) {
+    return product && product.entry.id === JI_HUI_CHENG ? { kind: 'special', product } : null;
+  }
   if (product) return { kind: 'special', product };
   if (a.rank !== b.rank || !canMergeRank(config, a.rank)) return null;
   const rank = mergedRankOf(config, a.rank);
@@ -283,6 +346,7 @@ export function move(
   dir: Direction,
   config: GameConfig,
   rng: Rng = Math.random,
+  options?: MoveOptions,
 ): MoveResult {
   const noop: MoveResult = {
     moved: false,
@@ -307,6 +371,9 @@ export function move(
   let justTrueWon = false;
   // 本步所有合成都用移动开始时的增益倍率；新挂的增益从下一步生效
   const mult = buffMultiplier(state.buffs);
+  // v4.1.0 规则一 / 规则二：按移动开始时的图鉴与棋盘算抽取权重
+  const collected = options?.collected ?? EMPTY_IDS;
+  const wanted = wantedPartners(config, state);
 
   for (const line of linesFor(config.size, dir)) {
     const entries: Entry[] = [];
@@ -342,7 +409,7 @@ export function move(
           resultTile = { id: targetId, rank: config.mythRank, variant: entry.id };
           gained = Math.round(pointsForRank(config, config.mythRank) * mult);
         } else if (pair.kind === 'codex') {
-          const entry = drawEntry(config, rng);
+          const entry = drawEntry(config, rng, collected, wanted);
           resultTile = { id: targetId, rank: config.codexRank, variant: entry.id };
           gained = Math.round((config.codex?.points ?? 0) * mult);
         } else {

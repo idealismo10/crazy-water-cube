@@ -171,14 +171,57 @@ export function findCodexEntry(
   return entries.find((entry) => entry.id === id);
 }
 
-/** 按权重随机抽一条词条；允许重复抽到同一条（重复只增加出现次数） */
-export function drawCodexEntry(entries: readonly CodexEntry[], rng: () => number): CodexEntry {
+/* ------------------------------------------------------------------ */
+/* v4.1.0 抽取权重：已收录降权（规则一）+ 伙伴加权（规则二）             */
+/* ------------------------------------------------------------------ */
+
+/** 已收录的词条，抽取权重乘这个系数（v4.1.0 规则一） */
+export const COLLECTED_FACTOR = 0.45;
+/** 棋盘上有「等着配对」的词条时，它的伙伴权重取 base × 这个系数（v4.1.0 规则二） */
+export const PARTNER_BOOST = 3;
+/** 单条权重上限，防止某一条几乎必中 */
+export const WEIGHT_CAP = 8;
+/** 权重下限，保证再稀有的词条也还抽得到（图鉴永远集不齐） */
+export const MIN_WEIGHT = 0.15;
+
+/** 词条的基础权重（没写 weight 或写坏时按 1） */
+export function baseWeightOf(entry: CodexEntry): number {
+  return entry.weight && entry.weight > 0 ? entry.weight : 1;
+}
+
+/**
+ * 规则一 + 规则二合成后的抽取权重（纯函数，方便单测）。
+ * - 已收录：base × COLLECTED_FACTOR，且不低于 MIN_WEIGHT
+ * - 被需要（它的伙伴在棋盘上）：取 max(当前权重, base × PARTNER_BOOST)，不相乘
+ * - 最后封顶 WEIGHT_CAP
+ */
+export function weightOf(
+  entry: CodexEntry,
+  collected: ReadonlySet<string>,
+  wanted: ReadonlySet<string>,
+): number {
+  const base = baseWeightOf(entry);
+  let weight = collected.has(entry.id) ? Math.max(MIN_WEIGHT, base * COLLECTED_FACTOR) : base;
+  if (wanted.has(entry.id)) weight = Math.max(weight, base * PARTNER_BOOST);
+  return Math.min(weight, WEIGHT_CAP);
+}
+
+/**
+ * 按权重随机抽一条词条；允许重复抽到同一条（重复只增加出现次数）。
+ * 不传 weightOfEntry 时按词条自己的 weight（v4.0.0 及以前的行为）；
+ * 传入后按「规则一 + 规则二」算出的动态权重抽。
+ */
+export function drawCodexEntry(
+  entries: readonly CodexEntry[],
+  rng: () => number,
+  weightOfEntry: (entry: CodexEntry) => number = baseWeightOf,
+): CodexEntry {
   if (entries.length === 0) throw new Error('词条池为空');
   let total = 0;
-  for (const entry of entries) total += entry.weight && entry.weight > 0 ? entry.weight : 1;
+  for (const entry of entries) total += weightOfEntry(entry);
   let roll = Math.min(Math.max(rng(), 0), 0.999999999) * total;
   for (const entry of entries) {
-    roll -= entry.weight && entry.weight > 0 ? entry.weight : 1;
+    roll -= weightOfEntry(entry);
     if (roll < 0) return entry;
   }
   return entries[entries.length - 1]!;

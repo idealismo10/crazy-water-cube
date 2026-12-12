@@ -1,0 +1,54 @@
+{
+  "note": "v3.0.0 旧档：rank 6 上是后来改回传说 / 稀有的旧 id；v3.0.2 起读档时随机换成正确传奇。",
+  "v": 3,
+  "size": 4,
+  "sig": "jun|win|water|lec|liu",
+  "ranks": [
+    6,
+    6,
+    5,
+    5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "variants": [
+    "meihui",
+    "yingtao",
+    "meihui",
+    "xiangjun",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "score": 1024,
+  "moves": 88,
+  "won": true,
+  "trueWon": true,
+  "buffs": [
+    {
+      "id": "ji-ying-ying",
+      "label": "记赢赢·长赢",
+      "mult": 2,
+      "movesLeft": -1
+    }
+  ]
+}

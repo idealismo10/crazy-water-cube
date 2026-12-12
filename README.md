@@ -5,11 +5,12 @@
 合出 OLD FIVE 只是**假通关**——真正的通关门道，藏在词条之间，留给你自己发现。
 
 v4.0.0 把界面整层重做了一遍（React 19 + Tailwind CSS v4 + Liquid Glass 玻璃组件）；
-玩法、配方、存档、音源、隐藏内容一个字没动，v3.4.0 的存档和存档码原样能用。
+v4.1.0 是机制优化：词条的抽取概率做了调整——已经收进图鉴的词条更难再抽到，
+棋盘上正等着配对的词条，更容易等来它的伙伴。存档、存档码、最高分和图鉴都原样可用。
 
-## 下载（v4.0.0）
+## 下载（v4.1.0）
 
-- **单文件版**：下载 `疯狂水立方.html`（约 870 KB）——微信转发给同学，点开就能玩；无需联网、无需安装，`file://` 直接可跑。
+- **单文件版**：下载 `疯狂水立方.html`（约 871 KB）——微信转发给同学，点开就能玩；无需联网、无需安装，`file://` 直接可跑。
 - **在线版（GitHub Pages）**：[https://idealismo10.github.io/crazy-water-cube/](https://idealismo10.github.io/crazy-water-cube/)，内容与单文件版相同。
 - **发行版**：[GitHub Releases](https://github.com/idealismo10/crazy-water-cube/releases) · [Gitee 发行版](https://gitee.com/idealismo10/crazy-water-cube/releases)（最新发行版仍是 v3.4.0；v4.0.0 只推了 `main` 与 Pages，没有新建发行版）。
 - **源码**：`git clone` 本仓库；`npm install && npm run build` 重新打包。
@@ -88,8 +89,9 @@ v4.0.0 把界面整层重做了一遍（React 19 + Tailwind CSS v4 + Liquid Glas
   把旧存档码粘贴回来即可。存档码只包含最高分、图鉴和当前棋局，不联网。
 - 从 v3.0.0 升级时，旧存档里被误标成传奇的方块会**随机替换**为当前正确的传奇；
   最高分、分数、步数、通关、增益与图鉴收录（包括这 4 条现在合法的传说 / 稀有记录）都会保留。
-- **版本更新提示**：更新到新版本后第一次进入游戏会弹一次「版本已更新」，只显示版本号变化
-  （如 `v3.4.0 → v4.0.0`）；新玩家不弹，同一版本不会重复弹。记录存在 `jun2048.version`。
+- **版本更新提示**：更新到新版本后第一次进入游戏会弹一次「版本已更新」，显示版本号变化
+  （如 `v4.0.0 → v4.1.0`），从 v4.1.0 起还会带一句更新说明（这次是「机制优化」）；
+  新玩家不弹，同一版本不会重复弹。记录存在 `jun2048.version`。
 - **设置**（操作条「设置」，统一入口）：外观三态（跟随系统 / 浅色 / 深色，记住偏好）、
   音效开关（合成猫叫与失败音效，记住偏好）、存档导入 / 导出、关于本作 · 版本与仓库。
 - **关于**：设置面板里的「关于本作 · 版本与仓库」，内容是玩法简介 + Gitee / GitHub 两个仓库链接；
@@ -118,7 +120,7 @@ src/
     buffs.ts    增益机制（倍率/倒数/存档校验，纯函数）
     lore.ts     词条解释文案（只改这一个文件）
     meta.ts     品牌 / 简介 / 仓库链接 / 版本号（唯一来源）
-    engine.ts   纯函数规则引擎：移动/配方/合成/增益/判负/假真通关/存档
+    engine.ts   纯函数规则引擎：移动/配方/合成/增益/判负/假真通关/存档（v4.1.0 起含抽取权重与记赢赢守卫）
   ui/
     app.tsx     createApp(root, options) → AppApi（形状与 v3.4.0 一致）
     controller.ts  不依赖 React 的控制器：状态/历史/移动管线/收集/弹层优先级/存档/偏好
@@ -140,8 +142,9 @@ src/
   main.tsx     入口
 index.html      页面骨架（静态首屏 + 内联明暗预判脚本 + 内联占位）
 scripts/        build / dev / typecheck / verify-dist / verify-glass / pack / audio / pages / gift-save
-tests/          engine.test.ts（43）+ save.test.ts（5）+ audio.test.ts（3）+ version.test.ts（3）
-                + dev.test.ts（3）+ gift.test.ts（2）+ ui.test.ts（15）
+tests/          engine.test.ts（54）+ save.test.ts（5）+ audio.test.ts（3）+ version.test.ts（4）
+                + dev.test.ts（3）+ gift.test.ts（2）+ ui.test.ts（15）+ compat.test.ts（5）
+tests/fixtures/ v3.4.0 真实存档样本 + v3.0.0 误标旧档（存档兼容验收用，勿手改）
 docs/           交接文档 / 新对话提示词 / liquid-glass.sha256
 ```
 
@@ -152,8 +155,8 @@ npm install
 npm run build     # → dist/2048.html（单文件，JS + CSS 全内联）
 npm run dev       # 本地预览，手机同网络可访问
 npm run typecheck # 两个 tsconfig；冻结的玻璃目录报错按路径过滤
-npm test          # 先构建，再跑 74 个测试
-npm run verify    # 类型检查 + 74 测试 + 单文件自检 + 玻璃逐字校验
+npm test          # 先构建，再跑 90 个测试
+npm run verify    # 类型检查 + 90 测试 + 单文件自检 + 玻璃逐字校验
 npm run pack      # 发布到 /sdcard/Download/DSH-Go/
 npm run gift-save # 生成补偿存档码 → release/gift-save.txt
 npm run pages     # 手动发布到 GitHub Pages（gh-pages 分支）；平时 push main 会由 GitHub Actions 自动部署
@@ -211,7 +214,10 @@ npm run pages     # 手动发布到 GitHub Pages（gh-pages 分支）；平时 p
 
 ## 待补充 / 已知取舍
 
-- **v4.0.0 没有做真机验证**：只在 headless Chromium（软件 WebGL）里跑过 `file://` 打开、开场、滑动、弹层、
+- **v4.1.0 机制优化**：词条抽取按「已收录 ×0.45（不低于 0.15）+ 棋盘上等着配对的词条把伙伴加权（×3，封顶 8）」
+  动态算权重；另有一条隐藏规则（不在这里剧透，见交接文档）。存档结构、存档码、七个 localStorage key 都没动，
+  `tests/compat.test.ts` 用 v3.4.0 的真实存档样本做了五条验收。
+- **v4.1.0 没有做真机验证**：只在 headless Chromium（软件 WebGL）里跑过 `file://` 打开、开场、滑动、弹层、
   图鉴与无 WebGL 降级；中端安卓连续滑动 20 步的帧率、微信内置 WebView 的玻璃表现都没有实测。
   软件渲染下首次打开玻璃面板是秒级（着色器编译 / 纹理上传的一次性开销），真实 GPU 上是否卡顿需要真机确认。
 - 单文件从 167.5 KB 涨到约 870 KB（React 19 + 玻璃组件 + three）。原定 800 KB 上限已按用户决策作废，没有砍组件；

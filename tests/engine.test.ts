@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TIERS, allEntries, createConfig, entryById } from '../src/game/config.ts';
-import { entryText } from '../src/game/codex.ts';
+import {
+  COLLECTED_FACTOR,
+  MIN_WEIGHT,
+  PARTNER_BOOST,
+  WEIGHT_CAP,
+  baseWeightOf,
+  entryText,
+  weightOf,
+} from '../src/game/codex.ts';
 import { LORE, loreOf } from '../src/game/lore.ts';
 import { buffMultiplier, parseBuffs, tickBuffs } from '../src/game/buffs.ts';
 import { specialProduct } from '../src/game/recipes.ts';
@@ -12,7 +20,9 @@ import {
   deserialize,
   move,
   needsLegacyMythMigration,
+  pairResult,
   serialize,
+  wantedPartners,
   type Direction,
   type GameState,
 } from '../src/game/engine.ts';
@@ -271,10 +281,11 @@ test('两枚 OLD FIVE 合成后随机抽一条词条', () => {
 
 test('任意两条词条都能合（稀有度不影响配对），结果全池随机', () => {
   const config = createConfig();
-  // 普通「隋」 + 传说「记」：跨稀有度照样合
+  // 稀有「八一」 + 传说「记」：跨稀有度照样合。
+  // 不用「隋」当材料：v4.1.0 规则二会让棋盘上的隋把「钢」加权，权重总和不再是 66。
   const state = board(
     [
-      [[5, 'sui'], [5, 'ji'], null, null],
+      [[5, 'bayi'], [5, 'ji'], null, null],
       [null, null, null, null],
       [null, null, null, null],
       [null, null, null, null],
@@ -1436,4 +1447,218 @@ test('随机模拟：核心不变量始终成立', () => {
       }
     }
   }
+});
+
+/* ------------------------------------------------------------------ */
+/* v4.1.0 三条玩法改动（机制优化）                                      */
+/* ------------------------------------------------------------------ */
+
+const EMPTY_IDS = new Set<string>();
+
+/** 两枚 OLD FIVE 相撞抽 100 次（固定 100 等分随机源），数某条词条被抽中几次 */
+function drawsOf(
+  config: ReturnType<typeof createConfig>,
+  id: string,
+  options: { collected?: Set<string>; rows?: CellSpec[][] } = {},
+): number {
+  const rows = options.rows ?? [
+    [4, 4, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+  ];
+  let count = 0;
+  for (let i = 0; i < 100; i += 1) {
+    const result = move(board(rows, config), 'left', config, fixedRng(i / 100), {
+      collected: options.collected,
+    });
+    if (result.codexDraws[0]?.entryId === id) count += 1;
+  }
+  return count;
+}
+
+test('v4.1.0 规则一：已收录的词条抽取权重 ×0.45，且不低于 0.15', () => {
+  const config = createConfig();
+  const sui = entryById(config, 'sui')!;
+  const ji = entryById(config, 'ji')!;
+  assert.equal(COLLECTED_FACTOR, 0.45);
+  assert.equal(MIN_WEIGHT, 0.15);
+  assert.equal(baseWeightOf(sui), 6);
+  assert.equal(baseWeightOf(ji), 0.8);
+  assert.equal(weightOf(sui, EMPTY_IDS, EMPTY_IDS), 6, '未收录：权重不变');
+  assert.equal(weightOf(sui, new Set(['sui']), EMPTY_IDS), 6 * COLLECTED_FACTOR);
+  assert.equal(weightOf(ji, new Set(['ji']), EMPTY_IDS), 0.8 * COLLECTED_FACTOR);
+  // 下限：基础权重很小的词条被收录后也不会被压到抽不到
+  assert.equal(weightOf({ ...ji, weight: 0.1 }, new Set(['ji']), EMPTY_IDS), MIN_WEIGHT);
+});
+
+test('v4.1.0 规则一：已收录的词条确实更难抽到；传奇池不受影响', () => {
+  const config = createConfig();
+  const before = drawsOf(config, 'sui');
+  const after = drawsOf(config, 'sui', { collected: new Set(['sui']) });
+  assert.ok(before > 0, '未收录时应抽得到');
+  assert.ok(after < before, `收录后应更难抽到：${after} < ${before}`);
+  // 传奇池不吃这个系数：记赢赢 × 记赢赢 仍是均匀抽取
+  const mythSeen = new Set<string>();
+  for (let i = 0; i < 100; i += 1) {
+    const state = board(
+      [
+        [null, [5, 'ji-ying-ying'], [5, 'ji-ying-ying'], null],
+        [null, null, null, null],
+        [null, null, null, null],
+        [null, null, null, null],
+      ],
+      config,
+    );
+    const result = move(state, 'left', config, fixedRng(i / 100), {
+      collected: new Set(config.codex!.entries.map((entry) => entry.id)),
+    });
+    assert.equal(result.codexDraws[0]?.entryId !== undefined, true);
+    mythSeen.add(result.codexDraws[0]!.entryId);
+  }
+  assert.equal(mythSeen.size, 9, '9 条传奇都还能抽到');
+});
+
+test('v4.1.0 规则一：图鉴全收录时跳过系数（等于没变）', () => {
+  const config = createConfig();
+  const all = new Set(config.codex!.entries.map((entry) => entry.id));
+  const rows: CellSpec[][] = [
+    [4, 4, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+  ];
+  for (const roll of [0, 0.1, 0.43, 0.7, 0.99]) {
+    const empty = move(board(rows, config), 'left', config, fixedRng(roll));
+    const full = move(board(rows, config), 'left', config, fixedRng(roll), { collected: all });
+    assert.equal(
+      full.codexDraws[0]?.entryId,
+      empty.codexDraws[0]?.entryId,
+      `全收录时抽到的应与空图鉴一致（rng=${roll}）`,
+    );
+  }
+});
+
+test('v4.1.0 规则二：棋盘上等着配对的词条，伙伴加权（只认抽取池里的词条）', () => {
+  const config = createConfig();
+  const wantedOf = (spec: CellSpec): string[] => [
+    ...wantedPartners(
+      config,
+      board(
+        [
+          [spec, null, null, null],
+          [null, null, null, null],
+          [null, null, null, null],
+          [null, null, null, null],
+        ],
+        config,
+      ),
+    ),
+  ];
+  assert.deepEqual(wantedOf([5, 'sui']), ['gang'], '隋 → 钢（在池子里）；军是等级方块，不加权');
+  assert.deepEqual(wantedOf([5, 'sui-ring']), [], '隋圆只要军，不加权');
+  assert.deepEqual(wantedOf([5, 'li']), ['na']);
+  assert.deepEqual(wantedOf([5, 'na']), ['li']);
+  assert.deepEqual(wantedOf([5, 'biao']), [], '彪只要水³（等级方块）');
+  assert.deepEqual(wantedOf([5, 'ji']), [], '记只要赢²（等级方块）');
+  assert.deepEqual(wantedOf([5, 'huicheng']), [], '会成要的是记赢赢（隐藏产物，不在池子里）');
+  assert.deepEqual(wantedOf([5, 'ji-ying-ying']), ['huicheng'], 'B 例外：记赢赢在棋盘上 → 会成加权');
+  assert.deepEqual(wantedOf(0), [], '等级方块不参与');
+});
+
+test('v4.1.0 规则二：权重取 max 不相乘，并封顶 8', () => {
+  const config = createConfig();
+  const gang = entryById(config, 'gang')!;
+  const sui = entryById(config, 'sui')!;
+  assert.equal(PARTNER_BOOST, 3);
+  assert.equal(WEIGHT_CAP, 8);
+  assert.equal(weightOf(gang, EMPTY_IDS, new Set(['gang'])), 6, '钢：2 × 3');
+  assert.equal(
+    weightOf(gang, new Set(['gang']), new Set(['gang'])),
+    6,
+    '已收录 + 被需要：取 max，不相乘',
+  );
+  assert.equal(weightOf(sui, EMPTY_IDS, new Set(['sui'])), 8, '隋：6 × 3 = 18 → 封顶 8');
+});
+
+test('v4.1.0 规则二：棋盘上有隋时，钢确实更容易抽到', () => {
+  const config = createConfig();
+  const withSui: CellSpec[][] = [
+    [4, 4, null, null],
+    [null, null, null, [5, 'sui']],
+    [null, null, null, null],
+    [null, null, null, null],
+  ];
+  const plain = drawsOf(config, 'gang');
+  const boosted = drawsOf(config, 'gang', { rows: withSui });
+  assert.ok(plain > 0, '平时也抽得到钢');
+  assert.ok(boosted > plain, `有隋时钢应更多：${boosted} > ${plain}`);
+});
+
+test('v4.1.0 规则三：记赢赢只认记赢赢和「会成」，与其它方块不相合', () => {
+  const config = createConfig();
+  const jyy = { id: 1, rank: 5, variant: 'ji-ying-ying' };
+  const word = (variant: string) => ({ id: 2, rank: 5, variant });
+  assert.equal(pairResult(config, jyy, jyy)?.kind, 'myth', '记赢赢 × 记赢赢 → 随机传奇');
+  assert.equal(pairResult(config, jyy, word('huicheng'))?.kind, 'special', 'B 例外：会成');
+  assert.equal(pairResult(config, word('huicheng'), jyy)?.kind, 'special', '无序');
+  for (const variant of ['sui', 'ji', 'lina', 'miao', 'ji-hui-cheng', 'shui-gang']) {
+    assert.equal(pairResult(config, jyy, word(variant)), null, `记赢赢 × ${variant} 不合成`);
+    assert.equal(pairResult(config, word(variant), jyy), null, `${variant} × 记赢赢 不合成`);
+  }
+  assert.equal(pairResult(config, jyy, { id: 3, rank: 0 }), null, '与等级方块不相合');
+  assert.equal(pairResult(config, jyy, { id: 4, rank: 6, variant: 'yingtao' }), null, '与传奇不相合');
+  // 普通词条之间不受影响
+  assert.equal(pairResult(config, word('sui'), word('ji'))?.kind, 'codex');
+});
+
+test('v4.1.0 规则三：没配传奇池时，记赢赢 × 记赢赢 也不合成', () => {
+  const base = createConfig();
+  const config = createConfig({ codex: { ...base.codex!, myths: [] } });
+  assert.equal(config.mythRank, -1);
+  const jyy = { id: 1, rank: 5, variant: 'ji-ying-ying' };
+  assert.equal(pairResult(config, jyy, { ...jyy, id: 2 }), null);
+});
+
+test('v4.1.0 规则三：记赢赢与普通词条相邻时只滑动、不合成', () => {
+  const config = createConfig();
+  const state = board(
+    [
+      [null, [5, 'ji-ying-ying'], [5, 'sui'], null],
+      [null, null, null, null],
+      [null, null, null, null],
+      [null, null, null, null],
+    ],
+    config,
+  );
+  const result = move(state, 'left', config, fixedRng(0));
+  assert.equal(result.moved, true);
+  assert.equal(result.merges.length, 0, '不相合');
+  assert.equal(result.codexDraws.length, 0, '也不会抽词条');
+  assert.deepEqual(ranks(result.state)[0]!.slice(0, 2), [5, 5], '两枚都靠左排好，谁也没少');
+});
+
+test('v4.1.0 规则三：判负会提前（满盘时记赢赢不再救场，会成仍可以）', () => {
+  const config = createConfig();
+  const withJyy = board(
+    [
+      [0, 1, 2, 3],
+      [4, 0, 1, 2],
+      [3, 4, 0, [5, 'ji-ying-ying']],
+      [2, 3, 4, [5, 'sui']],
+    ],
+    config,
+  );
+  assert.equal(canMove(withJyy, config), false, '记赢赢 × 隋 不再提供可移动性');
+
+  const withHuicheng = board(
+    [
+      [0, 1, 2, 3],
+      [4, 0, 1, 2],
+      [3, 4, 0, [5, 'ji-ying-ying']],
+      [2, 3, 4, [5, 'huicheng']],
+    ],
+    config,
+  );
+  assert.equal(canMove(withHuicheng, config), true, 'B 例外：记赢赢 × 会成 仍可合成');
 });

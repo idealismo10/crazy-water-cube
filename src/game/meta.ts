@@ -14,7 +14,15 @@
  */
 
 export const GAME_NAME = '疯狂水立方';
-export const GAME_VERSION = '4.0.0';
+export const GAME_VERSION = '4.1.0';
+
+/**
+ * 版本更新弹窗里附带的一句更新说明：键是版本号，值是说明文案。
+ * 不写就只显示版本号变动。v4.1.0 按用户要求写「机制优化」。
+ */
+export const VERSION_NOTES: Readonly<Record<string, string>> = {
+  '4.1.0': '机制优化',
+};
 
 /**
  * 启用「版本更新弹窗」记录（`jun2048.version`）之前的最后一个已发布版本。

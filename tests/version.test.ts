@@ -97,3 +97,10 @@ test('版本记录读写、旧数据探测与展示文案', () => {
   assert.equal(hasLegacyData(throwing, 'jun2048'), false);
   assert.equal(detectVersionChange(throwing, 'jun2048', '2.3.0', '2.2.2'), null);
 });
+
+test('v4.1.0：给当前版本写了更新说明就多一行，没写就只显示版本号', () => {
+  const notes = { '4.1.0': '机制优化' };
+  assert.equal(versionChangeText({ from: '4.0.0', to: '4.1.0' }, notes), 'v4.0.0 → v4.1.0\n机制优化');
+  assert.equal(versionChangeText({ from: '3.4.0', to: '4.0.0' }, notes), 'v3.4.0 → v4.0.0');
+  assert.equal(versionChangeText({ from: '4.0.0', to: '4.1.0' }), 'v4.0.0 → v4.1.0');
+});

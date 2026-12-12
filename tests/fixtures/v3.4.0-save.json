@@ -1,0 +1,7 @@
+{
+  "note": "由 v3.4.0（提交 0391c75）的 serialize / encodeSaveBundle 生成的真实存档样本；请勿手改。",
+  "game": "{\"v\":3,\"size\":4,\"sig\":\"jun|win|water|lec|liu\",\"ranks\":[5,5,null,3,1,0,null,5,0,null,4,5,null,2,null,0],\"variants\":[\"ji-ying-ying\",\"huicheng\",null,null,null,null,null,\"sui\",null,null,null,\"li\",null,null,null,null],\"score\":2048,\"moves\":120,\"won\":true,\"trueWon\":true,\"buffs\":[{\"id\":\"ji-ying-ying\",\"label\":\"记赢赢·长赢\",\"mult\":2,\"movesLeft\":-1},{\"id\":\"sui-jun\",\"label\":\"水军·蓄水\",\"mult\":2,\"movesLeft\":5}]}",
+  "best": "4096",
+  "codex": "{\"sui\":12,\"ji-ying-ying\":1,\"sui-jun\":3,\"huicheng\":2,\"li\":1,\"yingtao\":1,\"ji-hui-cheng\":1}",
+  "code": "JWC1.eyJ2IjoxLCJnYW1lIjoie1widlwiOjMsXCJzaXplXCI6NCxcInNpZ1wiOlwianVufHdpbnx3YXRlcnxsZWN8bGl1XCIsXCJyYW5rc1wiOls1LDUsbnVsbCwzLDEsMCxudWxsLDUsMCxudWxsLDQsNSxudWxsLDIsbnVsbCwwXSxcInZhcmlhbnRzXCI6W1wiamkteWluZy15aW5nXCIsXCJodWljaGVuZ1wiLG51bGwsbnVsbCxudWxsLG51bGwsbnVsbCxcInN1aVwiLG51bGwsbnVsbCxudWxsLFwibGlcIixudWxsLG51bGwsbnVsbCxudWxsXSxcInNjb3JlXCI6MjA0OCxcIm1vdmVzXCI6MTIwLFwid29uXCI6dHJ1ZSxcInRydWVXb25cIjp0cnVlLFwiYnVmZnNcIjpbe1wiaWRcIjpcImppLXlpbmcteWluZ1wiLFwibGFiZWxcIjpcIuiusOi1oui1osK36ZW_6LWiXCIsXCJtdWx0XCI6MixcIm1vdmVzTGVmdFwiOi0xfSx7XCJpZFwiOlwic3VpLWp1blwiLFwibGFiZWxcIjpcIuawtOWGm8K36JOE5rC0XCIsXCJtdWx0XCI6MixcIm1vdmVzTGVmdFwiOjV9XX0iLCJiZXN0IjoiNDA5NiIsImNvZGV4Ijoie1wic3VpXCI6MTIsXCJqaS15aW5nLXlpbmdcIjoxLFwic3VpLWp1blwiOjMsXCJodWljaGVuZ1wiOjIsXCJsaVwiOjEsXCJ5aW5ndGFvXCI6MSxcImppLWh1aS1jaGVuZ1wiOjF9In0"
+}

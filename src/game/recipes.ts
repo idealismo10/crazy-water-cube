@@ -124,7 +124,8 @@ export interface MatchTile {
   readonly variant?: string;
 }
 
-function matches(matcher: TileMatcher, tile: MatchTile): boolean {
+/** 配方的一侧是否匹配这枚方块（引擎的 wantedPartners 也用它扫棋盘） */
+export function tileMatches(matcher: TileMatcher, tile: MatchTile): boolean {
   if ('variant' in matcher) return tile.variant === matcher.variant;
   return tile.rank === matcher.rank && tile.variant === undefined;
 }
@@ -133,8 +134,8 @@ function matches(matcher: TileMatcher, tile: MatchTile): boolean {
 export function matchRecipe(a: MatchTile, b: MatchTile): SpecialProduct | null {
   for (const recipe of RECIPES) {
     if (
-      (matches(recipe.a, a) && matches(recipe.b, b)) ||
-      (matches(recipe.a, b) && matches(recipe.b, a))
+      (tileMatches(recipe.a, a) && tileMatches(recipe.b, b)) ||
+      (tileMatches(recipe.a, b) && tileMatches(recipe.b, a))
     ) {
       return PRODUCTS[recipe.product] ?? null;
     }
@@ -146,8 +147,8 @@ export function matchRecipe(a: MatchTile, b: MatchTile): SpecialProduct | null {
 export function matchMythRecipe(a: MatchTile, b: MatchTile): MythRecipe | null {
   for (const recipe of MYTH_RECIPES) {
     if (
-      (matches(recipe.a, a) && matches(recipe.b, b)) ||
-      (matches(recipe.a, b) && matches(recipe.b, a))
+      (tileMatches(recipe.a, a) && tileMatches(recipe.b, b)) ||
+      (tileMatches(recipe.a, b) && tileMatches(recipe.b, a))
     ) {
       return recipe;
     }
