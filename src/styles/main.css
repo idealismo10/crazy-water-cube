@@ -1559,6 +1559,23 @@ button {
   opacity: 0.66;
 }
 
+/* 滚动区只允许竖向滚动。
+   微信内核里弹层 / 抽屉 / 开场卡的内容偶尔会比容器宽一点，横向可拖动会把整块内容带偏
+   （左边的标题、说明、按钮被拖出屏幕）。clip 让它根本滚不动，touch-action 再挡掉横向手势。 */
+.intro,
+.guide__body,
+.dialog__scroll {
+  overflow-x: hidden;
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+.intro > *,
+.guide__body > *,
+.dialog__scroll > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* ---------------- 弹层内容 ---------------- */
 
 .dialog {
@@ -1566,6 +1583,8 @@ button {
 }
 .dialog__scroll {
   display: grid;
+  /* 列宽锁在容器内：默认的 auto 列会被子元素的 min-content 撑宽，微信内核里就出现了横向可拖动 */
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   gap: 12px;
   align-content: start;
@@ -1575,6 +1594,7 @@ button {
 }
 .dialog__head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 .dialog__eyebrow {
@@ -1713,6 +1733,7 @@ button {
 /* 存档 */
 .save {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   justify-items: start;
 }
@@ -1732,6 +1753,7 @@ button {
 /* 设置 */
 .settings {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .settings__row {
