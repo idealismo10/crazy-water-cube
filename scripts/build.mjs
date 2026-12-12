@@ -1,26 +1,31 @@
 #!/usr/bin/env node
 /**
- * 构建：
+ * 构建（v4.0.0 起 UI 层是 React 19 + Tailwind CSS v4 + Liquid Glass 组件）：
  *   node scripts/build.mjs          → dist/2048.html（单文件，可直接微信发送）
  *   node scripts/build.mjs --watch  → 监听并持续重建（配合 scripts/dev.mjs）
  *
- * 单文件版把 JS / CSS 全部内联，不依赖网络、不依赖 file:// 之外的任何资源，
- * 所以同学下载后用浏览器打开就能玩。
+ * JS：esbuild 打包 src/main.tsx（JSX 自动运行时、@/ 指向 src），输出 IIFE 经典脚本。
+ * CSS：Tailwind v4 CLI 处理 src/styles/main.css（扫描 src 下的类名），再内联。
+ * 单文件版把 JS / CSS 全部内联，不依赖网络、不依赖 file:// 之外的任何资源。
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { watch } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, context } from 'esbuild';
+import { build } from 'esbuild';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = resolve(root, 'dist');
 const outFile = resolve(distDir, '2048.html');
+const cssEntry = resolve(root, 'src/styles/main.css');
+const tailwindCli = resolve(root, 'node_modules/@tailwindcss/cli/dist/index.mjs');
 
 const JS_TARGET = ['chrome80', 'safari14.1', 'firefox78', 'edge88'];
 
 async function bundleJs({ minify }) {
   const result = await build({
-    entryPoints: [resolve(root, 'src/main.ts')],
+    entryPoints: [resolve(root, 'src/main.tsx')],
     bundle: true,
     format: 'iife',
     target: JS_TARGET,
@@ -30,36 +35,32 @@ async function bundleJs({ minify }) {
     sourcemap: false,
     charset: 'utf8',
     logLevel: 'warning',
+    jsx: 'automatic',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    alias: { '@': resolve(root, 'src') },
   });
   return result.outputFiles[0].text;
 }
 
 async function bundleCss({ minify }) {
-  const css = await readFile(resolve(root, 'src/styles/main.css'), 'utf8');
-  const result = await build({
-    stdin: {
-      contents: css,
-      loader: 'css',
-      resolveDir: resolve(root, 'src/styles'),
-      sourcefile: 'main.css',
-    },
-    bundle: true,
-    minify,
-    write: false,
-    target: ['chrome80', 'safari14.1', 'firefox78'],
-    logLevel: 'warning',
-  });
-  return result.outputFiles[0].text;
+  const tmp = resolve(distDir, '.main.css');
+  const args = [tailwindCli, '--input', cssEntry, '--output', tmp];
+  if (minify) args.push('--minify');
+  try {
+    execFileSync(process.execPath, args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+    return await readFile(tmp, 'utf8');
+  } finally {
+    await rm(tmp, { force: true });
+  }
 }
 
 function assemble(template, { css, js }) {
   let html = template;
-  const linkTag = /<link\s+rel="stylesheet"[^>]*>/i;
 
   // 注意：替换内容里可能出现 $& / $' 这类序列（压缩后的 JS 里很常见），
   // 所以必须用函数形式，避免被 String.replace 当成特殊替换模式。
-  html = html.replace(linkTag, () => `<style>\n${css}\n</style>`);
-  // 只保留一个 <script>：内联的经典脚本（不是 module，file:// 下也能跑）
+  html = html.replace('<!-- INLINE_STYLE -->', () => `<style>\n${css}\n</style>`);
+  // 只保留一个游戏脚本：内联的经典脚本（不是 module，file:// 下也能跑）
   html = html.replace('<!-- INLINE_SCRIPT -->', () => `<script>\n${js}\n</script>`);
   html = html.replace(
     '</head>',
@@ -81,14 +82,16 @@ export async function buildOnce({ minify = true, quiet = false } = {}) {
     bundleCss({ minify }),
     bundleJs({ minify }),
   ]);
-  if (!template.includes('<!-- INLINE_SCRIPT -->') || !/<link\s+rel="stylesheet"/i.test(template)) {
-    throw new Error('index.html 缺少内联占位（INLINE_SCRIPT / stylesheet link）');
+  if (!template.includes('<!-- INLINE_SCRIPT -->') || !template.includes('<!-- INLINE_STYLE -->')) {
+    throw new Error('index.html 缺少内联占位（INLINE_SCRIPT / INLINE_STYLE）');
   }
   const html = assemble(template, { css, js });
   await writeFile(outFile, html, 'utf8');
   if (!quiet) {
     const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
-    console.log(`✓ dist/2048.html  ${kb} KB（JS ${(js.length / 1024).toFixed(1)} KB / CSS ${(css.length / 1024).toFixed(1)} KB）`);
+    console.log(
+      `✓ dist/2048.html  ${kb} KB（JS ${(Buffer.byteLength(js, 'utf8') / 1024).toFixed(1)} KB / CSS ${(Buffer.byteLength(css, 'utf8') / 1024).toFixed(1)} KB）`,
+    );
   }
   return { html, js, css };
 }
@@ -97,14 +100,6 @@ const watchFlag = process.argv.includes('--watch');
 if (watchFlag) {
   await buildOnce({ minify: false, quiet: true });
   console.log('✓ 首轮构建完成，监听源码变化…');
-  const ctx = await context({
-    entryPoints: [resolve(root, 'src/main.ts')],
-    bundle: true,
-    format: 'iife',
-    target: JS_TARGET,
-    write: false,
-    logLevel: 'silent',
-  });
   let timer = null;
   const rebuild = async () => {
     try {
@@ -113,12 +108,9 @@ if (watchFlag) {
       console.error('构建失败：', error.message);
     }
   };
-  await ctx.watch();
-  // esbuild 的 watch 只负责触发；这里用轮询 mtime 统一重建 HTML
-  const { watch } = await import('node:fs');
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(rebuild, 60);
+    timer = setTimeout(rebuild, 120);
   };
   for (const target of ['src', 'index.html']) {
     watch(resolve(root, target), { recursive: true }, schedule);
