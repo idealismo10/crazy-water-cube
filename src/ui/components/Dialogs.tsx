@@ -249,9 +249,37 @@ export function Dialogs({ controller, snap }: { controller: Controller; snap: Sn
     return () => window.clearTimeout(timer);
   }, [dialog, ghost]);
 
+  // 焦点：弹层打开时记住触发元素，关闭后还回去（7.9 I3 / I5）。
+  // 捕获放在渲染阶段：这时玻璃面板还没把焦点移进弹层，拿到的才是真正的触发元素。
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (dialog !== null && !wasOpen.current) {
+    const active = document.activeElement;
+    returnFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }
+  wasOpen.current = dialog !== null;
+
+  useEffect(() => {
+    if (dialog !== null) return;
+    const target = returnFocus.current;
+    returnFocus.current = null;
+    if (!target) return;
+    const restore = (): void => {
+      if (target.isConnected) target.focus({ preventScroll: true });
+    };
+    restore();
+    // 玻璃面板退场时 SDK 可能把焦点收走，退场后再确认一次
+    const timer = window.setTimeout(restore, 340);
+    return () => window.clearTimeout(timer);
+  }, [dialog]);
+
   const view = dialog ?? ghost;
   const locked = view?.dismissible === false;
   const full = view?.fullscreen === true;
+  // 每个弹层一个实例：按钮触发「换成下一个弹层」时，UI SDK 的关闭按钮还会补一次关闭，
+  // 那个迟到的关闭事件属于已经被换掉的旧实例。key 用 seq 换掉旧实例，
+  // 再用 seq 判断关闭事件是不是来自当前弹层，避免把刚打开的下一个弹层关掉。
+  const seq = view?.seq ?? 0;
   const contentClass = full
     ? 'dialog dialog--full !inset-0 !m-0 !h-dvh !max-h-none !w-screen !max-w-none !rounded-none !px-6 !pt-[calc(28px+env(safe-area-inset-top))] !pb-[calc(24px+env(safe-area-inset-bottom))]'
     : 'dialog';
@@ -262,11 +290,14 @@ export function Dialogs({ controller, snap }: { controller: Controller; snap: Sn
 
   return (
     <GlassDialog
-      key={locked ? 'locked' : 'free'}
+      key={seq}
       open={dialog !== null}
       dismissible={!locked}
       onOpenChange={(open) => {
-        if (!open) controller.closeDialog();
+        if (open) return;
+        // 只有当前弹层还在时，这次关闭才交给控制器；旧实例的迟到关闭直接忽略
+        if ((controller.getSnapshot().dialog?.seq ?? 0) !== seq) return;
+        controller.closeDialog();
       }}
     >
       <GlassDialogContent

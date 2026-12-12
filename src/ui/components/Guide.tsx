@@ -3,7 +3,7 @@
  * 悬念契约：未收录的词条不剧透名字、不显示 x/y 总数，只留一张问号卡；
  * 依赖隐藏产物的配方整行隐藏，产物名在首次触发前打码。
  */
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import {
   GlassDialog,
   GlassDialogClose,
@@ -258,6 +258,29 @@ function CodexPane({ snap }: { snap: Snapshot }) {
 
 export function Guide({ controller, snap }: { controller: Controller; snap: Snapshot }) {
   const got = snap.collected;
+
+  // 焦点：抽屉打开时记住触发元素，关闭后还回去（7.9 I3 / I5）。
+  // 捕获放在渲染阶段：这时玻璃面板还没把焦点移进抽屉，拿到的才是真正的触发元素。
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (snap.guideOpen && !wasOpen.current) {
+    const active = document.activeElement;
+    returnFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }
+  wasOpen.current = snap.guideOpen;
+
+  useEffect(() => {
+    if (snap.guideOpen) return;
+    const target = returnFocus.current;
+    returnFocus.current = null;
+    if (!target) return;
+    const restore = (): void => {
+      if (target.isConnected) target.focus({ preventScroll: true });
+    };
+    restore();
+    const timer = window.setTimeout(restore, 340);
+    return () => window.clearTimeout(timer);
+  }, [snap.guideOpen]);
   return (
     <GlassDialog
       open={snap.guideOpen}

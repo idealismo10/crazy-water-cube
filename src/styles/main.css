@@ -36,6 +36,8 @@
   --panel-bg: rgba(255, 255, 255, 0.62);
   --panel-edge: rgba(255, 255, 255, 0.8);
   --panel-shadow: 0 26px 60px -28px rgba(20, 60, 90, 0.45);
+  /* 开场卡片压在棋盘上：比普通面板更实，避免棋盘上的字从卡片里透出来 */
+  --intro-card-bg: rgba(255, 255, 255, 0.9);
   --board-bg: rgba(255, 255, 255, 0.34);
   --board-edge: rgba(255, 255, 255, 0.7);
   --board-shadow: 0 30px 70px -34px rgba(16, 50, 80, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.75);
@@ -84,6 +86,7 @@
   --panel-bg: rgba(16, 32, 44, 0.66);
   --panel-edge: rgba(255, 255, 255, 0.14);
   --panel-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+  --intro-card-bg: rgba(14, 28, 40, 0.9);
   --board-bg: rgba(12, 26, 36, 0.56);
   --board-edge: rgba(255, 255, 255, 0.12);
   --board-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -1033,7 +1036,7 @@ button {
   width: min(100%, 440px);
   padding: 24px 22px 20px;
   border-radius: 34px;
-  background: var(--panel-bg);
+  background: var(--intro-card-bg);
   border: 1px solid var(--panel-edge);
   box-shadow: var(--panel-shadow);
   text-align: center;
