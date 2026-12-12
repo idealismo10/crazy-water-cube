@@ -1,0 +1,55 @@
+name: 部署单文件版到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: |
+          # lock 文件里混有 npmmirror 的地址，runner 上统一改回官方 registry
+          npm config set registry https://registry.npmjs.org/
+          npm config set replace-registry-host always
+          npm ci
+
+      - name: 构建单文件版
+        run: npm run build
+
+      - name: 单文件自检 + 玻璃逐字校验
+        run: |
+          node scripts/verify-dist.mjs
+          node scripts/verify-glass.mjs
+
+      - name: 推送 gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf .deploy
+          mkdir .deploy
+          cp dist/2048.html .deploy/index.html
+          : > .deploy/.nojekyll
+          cd .deploy
+          git init -q
+          git checkout -q -B gh-pages
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@github.com \
+            commit -q -m "deploy: v$(node -p "require('../package.json').version") 单文件版"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages:gh-pages
