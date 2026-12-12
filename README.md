@@ -156,7 +156,7 @@ npm test          # 先构建，再跑 74 个测试
 npm run verify    # 类型检查 + 74 测试 + 单文件自检 + 玻璃逐字校验
 npm run pack      # 发布到 /sdcard/Download/DSH-Go/
 npm run gift-save # 生成补偿存档码 → release/gift-save.txt
-npm run pages     # 单文件版发布到 GitHub Pages（gh-pages 分支）
+npm run pages     # 手动发布到 GitHub Pages（gh-pages 分支）；平时 push main 会由 GitHub Actions 自动部署
 ```
 
 ## 音频（合成音效 v2.2.2 · 失败音效 v2.4.1）
@@ -230,4 +230,5 @@ npm run pages     # 单文件版发布到 GitHub Pages（gh-pages 分支）
 - **微信文件预览的存储不稳**：微信常把每个新发的 HTML 当成新的临时入口，localStorage 可能跟着换；
   升级 / 转发前先在旧版「导出存档」，新版「导入存档」。旧版没有导出功能时，已丢失的进度无法凭空恢复。
 - v4.0.0 只推了 `main` 与 GitHub Pages，没有新建发行版；v3.4.0 发行版附件保持原样。
+- GitHub Pages 现在由 GitHub Actions 自动部署（`.github/workflows/pages.yml`：push `main` → `npm ci` → `npm run build` → 自检 → 推 `gh-pages`），`npm run pages` 留作手动兜底。
 - 两个仓库已设为公开；GitHub Pages 在线版随版本刷新。
