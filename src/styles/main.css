@@ -765,11 +765,16 @@ button {
 .tile__label--codex.is-s2 {
   font-size: calc(var(--u) * 0.3);
 }
+/* 4 字（隋军隋圆 / 豆包AI）：0.24 在微信的字体下会折成「隋军隋 / 圆」或横向溢出，缩到 0.2 留出余量 */
 .tile__label--codex.is-s3 {
-  font-size: calc(var(--u) * 0.24);
+  font-size: calc(var(--u) * 0.2);
 }
 .tile__label--codex.is-s4 {
-  font-size: calc(var(--u) * 0.19);
+  font-size: calc(var(--u) * 0.16);
+}
+/* 词条名不折行：宁可字号小一点，也不要在格子里断成两行 */
+.tile__label--codex .tile__main {
+  white-space: nowrap;
 }
 /* 「隋圆」：棋子上名字画圆圈，文字只写「隋」 */
 .tile__main--ring {
