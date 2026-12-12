@@ -338,7 +338,18 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  /* HUD / 棋盘 / 操作条紧挨着排成一组，整组在屏幕里垂直居中。
+     以前是「HUD 钉顶、操作条钉底、棋盘飘在中间」，高屏上上下各空一大条。
+     上下各留一条 minmax(0, 1fr) 空行来居中：内容放不下时它们会缩成 0，
+     不会像 align-content: center 那样把顶部顶出滚动区。 */
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "."
+    "hud"
+    "board"
+    "toolbar"
+    "devbar"
+    ".";
   justify-items: center;
   align-items: center;
   gap: 10px;
@@ -355,14 +366,15 @@ button {
 @media (orientation: landscape) and (max-height: 647px) and (min-width: 560px) {
   .shell {
     grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    /* 上下各一条 1fr 空行，让左栏的 HUD / 操作条在棋盘高度内居中，而不是堆在顶上 */
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
     grid-template-areas:
+      ". board"
       "hud board"
       "toolbar board"
       "devbar board"
       ". board";
     align-items: start;
-    align-content: center;
     gap: 16px 28px;
     max-width: 1080px;
     padding-inline: calc(24px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-right));
@@ -395,6 +407,7 @@ button {
 /* ---------------- HUD ---------------- */
 
 .hud {
+  grid-area: hud;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px 12px;
@@ -431,10 +444,11 @@ button {
 .hud__chain {
   margin: 2px 0 0;
   font-size: 11px;
+  line-height: 1.3;
   color: var(--ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* 允许换行：窄屏上宁可多一行，也不要截成「军 → 赢² → 水³ → Lec → …」 */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .hud__scores {
   display: flex;
@@ -506,6 +520,7 @@ button {
 /* ---------------- 棋盘 ---------------- */
 
 .board {
+  grid-area: board;
   --pad: 10px;
   --gap: 8px;
   --tile: 68px;
@@ -1033,6 +1048,7 @@ button {
 /* ---------------- 工具条 / 开发者条 ---------------- */
 
 .toolbar {
+  grid-area: toolbar;
   display: flex;
   justify-content: center;
   width: 100%;
@@ -1045,6 +1061,7 @@ button {
   }
 }
 .devbar {
+  grid-area: devbar;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1127,12 +1144,6 @@ button {
   gap: 8px;
   width: 100%;
   margin: 6px 0 0;
-}
-/* 手机宽度：合成链允许换行，别被挤成省略号 */
-@media (max-width: 480px) {
-  .hud__chain {
-    white-space: normal;
-  }
 }
 @media (max-width: 360px) {
   .intro__stats {
