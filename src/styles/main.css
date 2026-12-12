@@ -1527,13 +1527,16 @@ button {
 .card__name--small {
   font-size: 14px;
 }
+/* 图鉴卡片写的是全名（「隋圆」两个字）：固定 2.1em 的正圆装不下，会折成「隋」在圈里、「圆」掉到圈外。
+   改成随文字伸缩的胶囊；棋盘棋子只写「隋」，仍是 .tile__main--ring 的正圆。 */
 .card__name--ring {
-  display: grid;
-  place-items: center;
-  width: 2.1em;
-  height: 2.1em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1em 0.55em;
   border: 0.12em solid currentColor;
-  border-radius: 50%;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 .card__meta {
   display: flex;
