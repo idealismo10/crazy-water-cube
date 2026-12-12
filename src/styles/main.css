@@ -1566,8 +1566,16 @@ button {
 .guide__body,
 .dialog__scroll {
   overflow-x: hidden;
-  overflow-x: clip;
   touch-action: pan-y;
+}
+/* clip 要用 @supports 包起来：直接写「hidden; clip」两遍，Tailwind 的压缩器会把 hidden 当冗余删掉，
+   不支持 clip 的旧内核（微信 X5）就一点横向限制都没有了 */
+@supports (overflow-x: clip) {
+  .intro,
+  .guide__body,
+  .dialog__scroll {
+    overflow-x: clip;
+  }
 }
 .intro > *,
 .guide__body > *,
