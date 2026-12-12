@@ -1058,11 +1058,33 @@ button {
   justify-content: center;
   width: 100%;
 }
-/* 手机 / 平板：操作条按钮补到 44×44（SDK 最大档是 40px），手指不容易点偏 */
+/* 手机 / 平板：操作条按钮
+   1. 补到 48 高（SDK 最大档 40px），手指不容易点偏；
+   2. 文字常显——SDK 的 reveal 靠 hover / 长按展开，手指没有 hover，长按才看得到「撤销 / 图鉴 / 设置」很反直觉；
+      `--glass-open: 1` 让文字一直显示；
+   3. 图标和文字改成上下排：横排四个带字按钮在 320 宽放不下。 */
 @media (pointer: coarse) {
   .toolbar__group > button {
-    height: 44px;
-    min-width: 44px;
+    --glass-open: 1;
+    flex-direction: column;
+    gap: 2px;
+    height: 48px;
+    min-width: 52px;
+    padding-inline: 8px !important;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .toolbar__group > button > span {
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* 文字容器：SDK 用内联 width / opacity 控制展开，这里强制常显 */
+  .toolbar__group > button > span > span {
+    width: auto !important;
+    opacity: 1 !important;
+  }
+  .toolbar__group > button > span > span > span {
+    padding-inline-start: 0 !important;
   }
 }
 .devbar {
