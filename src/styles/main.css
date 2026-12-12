@@ -1326,6 +1326,21 @@ button {
 
 /* ---------------- 图鉴抽屉 ---------------- */
 
+/* 手机：贴底的全宽抽屉（88% 屏高）。
+   玻璃面板自带 inset-0 + m-auto + h-fit + 限宽 28rem 的居中样式，这里逐项用 !important 改掉；
+   宽屏的居中面板写在下面的媒体查询里。 */
+.guide {
+  top: auto !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 88dvh !important;
+  max-height: 88dvh !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom)) !important;
+}
 .guide__grip {
   width: 40px;
   height: 5px;
@@ -1627,6 +1642,48 @@ button {
   margin: 0;
   font-size: 12px;
   opacity: 0.66;
+}
+
+/* 宽屏：图鉴从「贴底抽屉」改成「居中玻璃面板」。
+   之前是手机抽屉直接铺满整屏——1440 宽的抽屉、697px 宽的词条卡、1402px 宽的合成链行，
+   和棋盘的单栏居中布局对不上；其它弹层本来就限宽 448px 居中，只有图鉴被放开成全宽。
+   断点跟棋盘一致（≥600 宽且 ≥648 高）；另外照顾常见的小窗口：≥900 宽且 ≥480 高也按面板处理
+   （1366×768 的笔记本减去浏览器边框后常常只有 600 左右高）。手机横屏（844×390）仍是抽屉。 */
+@media (min-width: 900px) and (min-height: 480px), (min-width: 600px) and (min-height: 648px) {
+  .guide {
+    top: 0 !important;
+    bottom: 0 !important;
+    margin: auto !important;
+    width: min(880px, calc(100% - 3rem)) !important;
+    height: min(80dvh, 760px) !important;
+    border-radius: 38px !important;
+    padding: 23px 22px 14px !important;
+  }
+  /* 拖拽把手是手机抽屉的 affordance，桌面上没有拖拽手势 */
+  .guide__grip {
+    display: none;
+  }
+  /* 卡片从固定 2 列改成按宽度自动排：880 面板里是 3 列，600–700 宽的窗口里自动退回 2 列 */
+  .codex__grid {
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: 10px;
+  }
+}
+
+/* 合成链：面板够宽时每行排两条（否则一条 836px 的行右侧要空掉大半）。
+   单条至少要 364px 才放得下 4 枚小方块 + 名字，880 面板里一条是 413px；
+   所以只在视口 ≥840 宽时开两列，600–839 宽的窗口保持一条一行。 */
+@media (min-width: 840px) and (min-height: 480px) {
+  .chain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+  /* 说明与分节标题横跨两列 */
+  .chain__intro,
+  .chain__section,
+  .chain__section-hint {
+    grid-column: 1 / -1;
+  }
 }
 
 /* 滚动区只允许竖向滚动。

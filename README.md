@@ -7,12 +7,13 @@
 v4.0.0 把界面整层重做了一遍（React 19 + Tailwind CSS v4 + Liquid Glass 玻璃组件）；
 v4.1.0 是机制优化：词条的抽取概率做了调整——已经收进图鉴的词条更难再抽到，
 棋盘上正等着配对的词条，更容易等来它的伙伴。存档、存档码、最高分和图鉴都原样可用。
+v4.1.1 改了电脑端的图鉴：不再是铺满整屏的底部抽屉，而是居中面板，词条卡三列、合成链每行两条；手机端不变。
 
 ## 下载（v4.1.0）
 
 - **单文件版**：下载 `疯狂水立方.html`（约 871 KB）——微信转发给同学，点开就能玩；无需联网、无需安装，`file://` 直接可跑。
 - **在线版（GitHub Pages）**：[https://idealismo10.github.io/crazy-water-cube/](https://idealismo10.github.io/crazy-water-cube/)，内容与单文件版相同。
-- **发行版**：[GitHub Releases](https://github.com/idealismo10/crazy-water-cube/releases) · [Gitee 发行版](https://gitee.com/idealismo10/crazy-water-cube/releases)（最新发行版仍是 v3.4.0；v4.0.0 只推了 `main` 与 Pages，没有新建发行版）。
+- **发行版**：[GitHub Releases](https://github.com/idealismo10/crazy-water-cube/releases) · [Gitee 发行版](https://gitee.com/idealismo10/crazy-water-cube/releases)（最新发行版是 v4.1.0；v4.0.0 只推了 `main` 与 Pages，没有新建发行版；v4.1.1 目前只推了 `main`）。
 - **源码**：`git clone` 本仓库；`npm install && npm run build` 重新打包。
 
 ## 怎么玩

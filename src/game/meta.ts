@@ -14,7 +14,7 @@
  */
 
 export const GAME_NAME = '疯狂水立方';
-export const GAME_VERSION = '4.1.0';
+export const GAME_VERSION = '4.1.1';
 
 /**
  * 版本更新弹窗里附带的一句更新说明：键是版本号，值是说明文案。
@@ -22,6 +22,7 @@ export const GAME_VERSION = '4.1.0';
  */
 export const VERSION_NOTES: Readonly<Record<string, string>> = {
   '4.1.0': '机制优化',
+  '4.1.1': '电脑端图鉴改版',
 };
 
 /**

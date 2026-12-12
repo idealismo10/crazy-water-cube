@@ -288,7 +288,9 @@ export function Guide({ controller, snap }: { controller: Controller; snap: Snap
         if (!open) controller.closeGuide();
       }}
     >
-      <GlassDialogContent className="guide !top-auto !bottom-0 !m-0 !h-[88dvh] !max-h-[88dvh] !w-full !max-w-none !rounded-b-none !px-4 !pt-3 !pb-[calc(12px+env(safe-area-inset-bottom))]">
+      {/* 面板的几何形状（手机贴底抽屉 / 宽屏居中面板）全部写在 main.css 的 .guide 里：
+          宽屏要整体改写 top / bottom / margin / 宽高 / 圆角 / 内边距，用媒体查询比在类名里堆 ! 工具类好维护 */}
+      <GlassDialogContent className="guide">
         <div className="guide__grip" aria-hidden="true" />
         <div className="guide__head">
           <GlassDialogTitle className="guide__title">图鉴</GlassDialogTitle>

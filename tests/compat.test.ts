@@ -198,7 +198,7 @@ test('5.4-4 新规则不改存档：含记赢赢的棋局存盘 → 读回，var
 });
 
 test('5.4-5 版本弹窗：老玩家（有存档、无版本记录）看到 v2.2.2 → 当前版本，只弹一次', () => {
-  assert.equal(GAME_VERSION, '4.1.0');
+  assert.equal(GAME_VERSION, '4.1.1');
   const kv = kvOf({
     jun2048: fixture.game,
     'jun2048.best': fixture.best,
@@ -208,7 +208,7 @@ test('5.4-5 版本弹窗：老玩家（有存档、无版本记录）看到 v2.2
   assert.deepEqual(change, { from: LEGACY_VERSION, to: GAME_VERSION });
   const text = versionChangeText(change!, VERSION_NOTES);
   assert.ok(text.includes(`v${LEGACY_VERSION} → v${GAME_VERSION}`), `应显示版本号变动：${text}`);
-  assert.ok(text.includes('机制优化'), `v4.1.0 应带更新说明：${text}`);
+  assert.ok(text.includes('电脑端图鉴改版'), `v4.1.1 应带更新说明：${text}`);
 
   // 进入游戏后记下当前版本：同一版本不再弹
   writeSeenVersion(kv, 'jun2048', GAME_VERSION);

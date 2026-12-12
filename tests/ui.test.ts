@@ -679,7 +679,7 @@ test('版本变化：弹窗显示 v旧 → v新 + 更新说明，第二次进入
     await h.settle();
     assert.deepEqual(h.titles(), ['版本已更新']);
     assert.match(h.dialogText(), new RegExp(`v3\\.3\\.0 → v${GAME_VERSION.replace(/\./g, '\\.')}`));
-    assert.match(h.dialogText(), /机制优化/, 'v4.1.0 起弹窗带一句更新说明');
+    assert.match(h.dialogText(), /电脑端图鉴改版/, 'v4.1.0 起弹窗带一句更新说明');
     h.click('开始玩');
     await h.settle();
     assert.deepEqual(h.titles(), [], '关掉后进入棋局');
