@@ -45,6 +45,8 @@ jobs:
           rm -rf .deploy
           mkdir .deploy
           cp dist/2048.html .deploy/index.html
+          # 站点根目录的第三方验证文件（如微信恢复申请），随每次部署一起发布
+          cp site/*.txt .deploy/
           : > .deploy/.nojekyll
           cd .deploy
           git init -q

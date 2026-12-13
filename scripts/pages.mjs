@@ -11,7 +11,7 @@
  * 想换目标仓库可用环境变量 PAGES_REPO 覆盖。
  */
 import { execFileSync } from 'node:child_process';
-import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +41,10 @@ const git = (...args) =>
 
 try {
   await copyFile(resolve(root, 'dist/2048.html'), join(dir, 'index.html'));
+  // 站点根目录的第三方验证文件（如微信恢复申请）
+  for (const name of await readdir(resolve(root, 'site'))) {
+    if (name.endsWith('.txt')) await copyFile(resolve(root, 'site', name), join(dir, name));
+  }
   // 不让 GitHub 用 Jekyll 处理静态文件
   await writeFile(join(dir, '.nojekyll'), '');
   git('init', '-q');
