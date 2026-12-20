@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">疯狂水立方</string>
+    <string name="tile_label">疯狂水立方</string>
+    <string name="tile_description">最高分、图鉴进度与继续游戏</string>
+</resources>

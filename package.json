@@ -14,7 +14,8 @@
     "test": "node scripts/build.mjs && node --test --no-warnings tests/*.test.ts",
     "verify": "npm run typecheck && npm test && node scripts/verify-dist.mjs && node scripts/verify-glass.mjs",
     "pack": "node scripts/pack.mjs",
-    "gift-save": "node scripts/gift-save.ts"
+    "gift-save": "node scripts/gift-save.ts",
+    "watch-content": "node scripts/export-watch-content.mjs"
   },
   "devDependencies": {
     "@types/jsdom": "^21.1.7",

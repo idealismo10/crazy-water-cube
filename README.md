@@ -16,6 +16,18 @@ v4.1.1 改了电脑端的图鉴：不再是铺满整屏的底部抽屉，而是�
 - **发行版**：[GitHub Releases](https://github.com/idealismo10/crazy-water-cube/releases) · [Gitee 发行版](https://gitee.com/idealismo10/crazy-water-cube/releases)（最新发行版是 v4.1.0；v4.0.0 只推了 `main` 与 Pages，没有新建发行版；v4.1.1 目前只推了 `main`）。
 - **源码**：`git clone` 本仓库；`npm install && npm run build` 重新打包。
 
+## 手表版（Wear OS 原生）
+
+给三星 Galaxy Watch5 Pro（SM-R920）等 Wear OS 3+ 手表做了原生版：Kotlin + Compose for Wear OS，
+界面独立重写，规则 / 词条 / 配方 / 文案仍与网页版同源（由脚本从 `src/game/` 生成）。
+
+- 棋盘用滑动操作；图鉴、开场和所有弹层用**触控表圈 / 旋转表冠**（`ScalingLazyColumn`）滚动，触控滑动也始终可用。
+- 震动反馈、猫叫 / 失败音效、常亮、息屏 / 退后台自动存档、主题三态。
+- Wear OS 瓷砖（最高分 / 图鉴进度 / 继续游戏）与表盘复杂功能（最高分）。
+- `JWC1.` 存档码与网页版互通，手机 ↔ 手表可手动搬进度；未做开发者模式和自动同步。
+- 源码在 `watch/`，构建 / 签名 / 安装到手表见 [`watch/README.md`](watch/README.md)；维护约定见 [`docs/手表版交接.md`](docs/手表版交接.md)。
+- 改网页版的词条 / 配方后运行 `npm run watch-content` 重新生成手表端内容与差分向量。
+
 ## 怎么玩
 
 - 开场仪表盘：最高分、已收录词条数、本局得分与步数、当前增益、最近收录；有存档时主按钮变成「继续游戏」。
@@ -104,6 +116,8 @@ v4.1.1 改了电脑端的图鉴：不再是铺满整屏的底部抽屉，而是�
 
 ## 文件
 
+- `watch/` —— Wear OS 原生版源码（Kotlin / Compose for Wear OS）；构建与安装见 `watch/README.md`。
+- `docs/手表版交接.md` —— 手表版架构、存档契约、测试与真机验证清单。
 - `疯狂水立方.html` —— **单文件版**，微信发给同学，下载后点开就能玩。
 - `疯狂水立方-source.tar.gz` —— 完整源码，解压后 `npm install && npm run build`。
 - `玩法说明.md` —— 本文件。
@@ -142,11 +156,12 @@ src/
   styles/main.css  Tailwind v4 入口 + 全部视觉 token、玻璃质感层、稀有度光效、动效
   main.tsx     入口
 index.html      页面骨架（静态首屏 + 内联明暗预判脚本 + 内联占位）
-scripts/        build / dev / typecheck / verify-dist / verify-glass / pack / audio / pages / gift-save
+scripts/        build / dev / typecheck / verify-dist / verify-glass / pack / audio / pages / gift-save / export-watch-content
+watch/          Wear OS 原生版（core 纯 Kotlin 规则层 + app Compose 界面，详见 watch/README.md）
 tests/          engine.test.ts（54）+ save.test.ts（5）+ audio.test.ts（3）+ version.test.ts（4）
                 + dev.test.ts（3）+ gift.test.ts（2）+ ui.test.ts（15）+ compat.test.ts（5）
 tests/fixtures/ v3.4.0 真实存档样本 + v3.0.0 误标旧档（存档兼容验收用，勿手改）
-docs/           交接文档 / 新对话提示词 / liquid-glass.sha256
+docs/           交接文档 / 新对话提示词 / liquid-glass.sha256 / 手表版交接.md
 ```
 
 常用命令：
@@ -160,6 +175,8 @@ npm test          # 先构建，再跑 90 个测试
 npm run verify    # 类型检查 + 90 测试 + 单文件自检 + 玻璃逐字校验
 npm run pack      # 发布到 /sdcard/Download/DSH-Go/
 npm run gift-save # 生成补偿存档码 → release/gift-save.txt
+npm run watch-content # 由网页版规则生成手表端 Kotlin 内容与差分向量
+# 手表版：cd watch && ./gradlew :core:test / :app:assembleDebug
 npm run pages     # 手动发布到 GitHub Pages（gh-pages 分支）；平时 push main 会由 GitHub Actions 自动部署
 ```
 
@@ -225,6 +242,7 @@ npm run pages     # 手动发布到 GitHub Pages（gh-pages 分支）；平时 p
   首次打开会比 v3.4.0 慢。
 - 玻璃组件目录 `src/components/liquid-glass/` 逐字未改（`npm run verify` 会按 `docs/liquid-glass.sha256` 校验），
   定制只通过 props / class。
+- 手表版（Wear OS）已通过 JVM 规则差分测试、APK 构建与 Lint，但**尚未在 Galaxy Watch5 Pro 真机上安装目视验证**（圆屏布局、触控表圈滚动、震动、瓷砖 / 复杂功能待真机确认）。
 - 图鉴进度条：未集齐时只显示比例，不显示总数（保留旧悬念规则）；集齐后才显示「共 49 条」与「未完待续」。
   从旧版本升上来的玩家，图鉴会从「已集齐」重新显示未集齐，等新词条收齐后才会再次出现「未完待续」。
 - 「隋」「李娜」没有解释文案是用户明确要求，不是漏写；以后要加回来只改 `lore.ts`。
