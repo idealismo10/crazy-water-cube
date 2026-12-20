@@ -27,8 +27,8 @@ android {
         applicationId = "com.idealismo.watercube"
         minSdk = 30
         targetSdk = 36
-        versionCode = 4110
-        versionName = "4.1.1-watch.1"
+        versionCode = 4120
+        versionName = "4.1.1-watch.2"
         // 三星手表（SM-R920 等）与 Wear OS 3+ 都是 arm64-v8a / armeabi-v7a；不限制 ABI。
     }
 

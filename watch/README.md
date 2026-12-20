@@ -4,6 +4,11 @@
 用 Kotlin + Jetpack Compose for Wear OS 重写界面，图鉴与所有滚动界面支持
 **旋转表冠 / 物理表圈 / 触控表圈**滚动；棋盘继续用滑动操作。
 
+界面采用 **Material 3 Expressive**（Compose for Wear OS 1.7.2 最新稳定版）：`MotionScheme.expressive()`
+动效、大圆角 `Shapes`、`ScreenScaffold` + `TimeText` + `TransformingLazyColumn` + `ScrollIndicator`、
+`Card` / `ListHeader`、`ButtonGroup` + `TextToggleButton`、`EdgeButton` 贴边主按钮，以及带按压
+形变/弹簧的图标与标签控件。M3 Expressive 库本身支持 Wear OS 3+，所以**没有提高 minSdk**（仍为 30）。
+
 - 规则引擎、词条池、配方、文案与手机网页版**同源**：都由 `src/game/*.ts` 生成（见下）。
 - 存档 key 与 `JWC1.` 存档码与网页版兼容，手机 ↔ 手表可以手动搬进度。
 - 不联网、不申请除震动外的运行时权限。
@@ -112,7 +117,7 @@ cd watch && ./gradlew :core:test               # 重新跑差分测试
    游戏里导出 `JWC1.` 存档码。
 
 `gradle.properties` 里没有机器相关的 SDK 路径；`local.properties` 由各自开发机填写
-（`sdk.dir=/path/to/android-sdk`）。当前版本 `4.1.1-watch.1`（versionCode 4110，对应网页版 4.1.1）。
+（`sdk.dir=/path/to/android-sdk`）。当前版本 `4.1.1-watch.2`（versionCode 4120，对应网页版 4.1.1）。
 
 ## 验证状态
 
@@ -120,11 +125,12 @@ cd watch && ./gradlew :core:test               # 重新跑差分测试
   一 / 二 / 三专项断言、存档码、版本检测（含更新说明）、内容规模（33 + 7 + 9 = 49、权重和 66、
   签名 `jun|win|water|lec|liu`）。
 - ✅ 构建：`:app:assembleDebug` / `:app:assembleRelease` 成功；APK 签名用 v2 校验通过；
-  Lint 0 error（18 warning 多为依赖版本提示与故意关闭的滑动返回）。
-- ✅ 手机冒烟测试（Android 17，**不是穿戴设备**，仅验证逻辑 / 启动）：同一 APK 装到手机上
-  走通了开场、棋盘滑动移动、新游戏确认、返回退出确认、深浅色切换、图鉴合成链 / 词条页、
-  `JWC1.` 导出与剪贴板导入（含图鉴 6 条）、强制停止后重启的存档恢复（最高分 / 棋局 /
-  主题偏好）。测试后已从手机卸载；测试用剪贴板已清空。
+  Lint 0 error（约 20 warning 多为依赖版本提示与故意关闭的滑动返回）。
+- ✅ 手机冒烟测试（Android 17，**不是穿戴设备**，仅验证界面/逻辑启动）：v4.1.1-watch.2 的同一
+  APK 装到手机上走通了新版 Material 3 Expressive 开场（`TimeText` / 按钮 / 卡片）、棋盘滑动与合成、
+  新游戏确认弹层（EdgeButton 主按钮）、图鉴两页（TransformingLazyColumn / ButtonGroup /
+  TextToggleButton / M3 卡片）、关于弹层、存档导入导出与剪贴板导入（含图鉴 6 条）、深浅色。
+  测试后已从手机卸载；测试用剪贴板已清空。
 - ⚠️ **尚未在真机（SM-R920）上安装目视验证**：手机无法替代圆屏。UI 圆屏尺寸与字体、
   触控表圈 / 旋转表冠滚动、震动强度、瓷砖与表盘复杂功能、表上输入体验仍需在手表上确认。
   真机遇到问题请按 `docs/手表版交接.md` 的排查顺序反馈。

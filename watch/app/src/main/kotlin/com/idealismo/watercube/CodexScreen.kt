@@ -1,6 +1,5 @@
 package com.idealismo.watercube
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,36 +9,48 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnDefaults
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.material3.ButtonGroup
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.IconButton
+import androidx.wear.compose.material3.IconButtonDefaults
+import androidx.wear.compose.material3.LinearProgressIndicator
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import com.idealismo.watercube.core.CodexEntry
-import com.idealismo.watercube.core.Content
+import androidx.wear.compose.material3.TextButton
+import androidx.wear.compose.material3.TextToggleButton
+import androidx.wear.compose.material3.TextToggleButtonDefaults
+import androidx.wear.compose.material3.TimeText
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import com.idealismo.watercube.core.TileMatcher
 import com.idealismo.watercube.core.allEntries
 import com.idealismo.watercube.core.entryById
 import com.idealismo.watercube.core.loreOf
+import com.idealismo.watercube.core.Content
 
 private data class Mini(val rank: Int, val variant: String? = null)
 
@@ -61,74 +72,125 @@ private sealed interface CodexRow {
 @Composable
 fun CodexScreen(vm: WaterCubeViewModel) {
     val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
     val counts = vm.codexCounts.toMap()
     val collected = vm.collectedCount()
-    val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
+    val columnState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
     val focusRequester = remember { FocusRequester() }
     val chainRows = remember(counts) { buildChainRows(counts) }
     val codexRows = remember(counts) { buildCodexRows(counts) }
 
-    WaterBackground {
-        ScalingLazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .focusRequester(focusRequester),
-            state = listState,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 34.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    MiniAction(
-                        label = "‹",
-                        description = "返回棋盘",
-                        modifier = Modifier.width(26.dp).height(24.dp),
-                        onClick = { vm.closeCodex() },
-                    )
-                    Text(
-                        text = "图鉴",
-                        color = colors.onBackground,
-                        fontSize = 13.sp,
-                        lineHeight = 15.sp,
-                        fontWeight = FontWeight.Bold,
+    Box(Modifier.fillMaxSize()) {
+        WaterBackground()
+        ScreenScaffold(
+            scrollState = columnState,
+            timeText = { TimeText() },
+        ) { contentPadding ->
+            TransformingLazyColumn(
+                state = columnState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusRequester(focusRequester),
+                contentPadding = contentPadding,
+                flingBehavior = TransformingLazyColumnDefaults.snapFlingBehavior(columnState),
+                rotaryScrollableBehavior = RotaryScrollableDefaults.snapBehavior(columnState),
+            ) {
+                item {
+                    ListHeader(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            IconButton(
+                                onClick = { vm.closeCodex() },
+                                shapes = IconButtonDefaults.animatedShapes(),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_back),
+                                    contentDescription = "返回棋盘",
+                                )
+                            }
+                            Text(
+                                text = "图鉴",
+                                color = colors.onBackground,
+                                style = typography.displaySmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    ButtonGroup(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(4.dp),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        TextToggleButton(
+                            checked = vm.codexTab == CodexTab.CHAIN,
+                            onCheckedChange = { vm.selectCodexTab(CodexTab.CHAIN) },
+                            modifier = Modifier.weight(1f),
+                            shapes = TextToggleButtonDefaults.animatedShapes(),
+                        ) {
+                            Text(text = "合成链", style = typography.labelLarge)
+                        }
+                        TextToggleButton(
+                            checked = vm.codexTab == CodexTab.CODEX,
+                            onCheckedChange = { vm.selectCodexTab(CodexTab.CODEX) },
+                            modifier = Modifier.weight(1f),
+                            shapes = TextToggleButtonDefaults.animatedShapes(),
+                        ) {
+                            Text(
+                                text = if (collected > 0) "词条 $collected" else "词条",
+                                style = typography.labelLarge,
+                            )
+                        }
+                    }
+                }
+
+                val rows = if (vm.codexTab == CodexTab.CHAIN) chainRows else codexRows
+                items(rows) { row ->
+                    CodexRowView(
+                        row = row,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(2.dp),
+                        transformation = SurfaceTransformation(transformationSpec),
                     )
                 }
-            }
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    PillButton(
-                        text = "合成链",
-                        modifier = Modifier.weight(1f),
-                        primary = vm.codexTab == CodexTab.CHAIN,
-                        onClick = { vm.selectCodexTab(CodexTab.CHAIN) },
-                    )
-                    PillButton(
-                        text = if (collected > 0) "词条 $collected" else "词条",
-                        modifier = Modifier.weight(1f),
-                        primary = vm.codexTab == CodexTab.CODEX,
-                        onClick = { vm.selectCodexTab(CodexTab.CODEX) },
-                    )
-                }
-            }
 
-            if (vm.codexTab == CodexTab.CHAIN) {
-                items(chainRows) { row -> CodexRowView(row) }
-            } else {
-                items(codexRows) { row -> CodexRowView(row) }
-            }
-
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PillButton(text = "关于", modifier = Modifier.width(62.dp), onClick = { vm.showAbout() })
-                    PillButton(text = "存档", modifier = Modifier.width(62.dp), onClick = { vm.showSaveMenu() })
+                item {
+                    ButtonGroup(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, transformationSpec)
+                            .minimumVerticalContentPadding(6.dp),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    ) {
+                        TextButton(
+                            onClick = { vm.showAbout() },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(text = "关于", style = typography.labelLarge)
+                        }
+                        TextButton(
+                            onClick = { vm.showSaveMenu() },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(text = "存档", style = typography.labelLarge)
+                        }
+                    }
                 }
             }
         }
@@ -140,128 +202,190 @@ fun CodexScreen(vm: WaterCubeViewModel) {
 }
 
 @Composable
-private fun CodexRowView(row: CodexRow) {
+private fun CodexRowView(
+    row: CodexRow,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+) {
     when (row) {
-        is CodexRow.Progress -> ProgressRow(row)
-        is CodexRow.Note -> Text(
-            text = row.text,
-            color = if (row.accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 7.sp,
-            lineHeight = 10.sp,
-            textAlign = TextAlign.Center,
-        )
-        is CodexRow.Chain -> ChainRowView(row)
-        is CodexRow.Card -> EntryCard(row.entryId, row.count)
-        is CodexRow.Mystery -> MysteryCard(row.text)
+        is CodexRow.Progress -> ProgressCard(row, modifier, transformation)
+        is CodexRow.Note -> NoteCard(row, modifier, transformation)
+        is CodexRow.Chain -> ChainCard(row, modifier, transformation)
+        is CodexRow.Card -> EntryCard(row.entryId, row.count, modifier, transformation)
+        is CodexRow.Mystery -> MysteryCard(row.text, modifier, transformation)
     }
 }
 
 @Composable
-private fun ProgressRow(row: CodexRow.Progress) {
+private fun ProgressCard(
+    row: CodexRow.Progress,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+    val typography = MaterialTheme.typography
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(),
+        transformation = transformation,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = row.text,
-                color = colors.onSurface,
-                fontSize = 9.sp,
-                lineHeight = 11.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            if (row.complete) {
-                Text(text = "✦ 集齐", color = WaterPalette.Gold, fontSize = 7.sp, lineHeight = 9.sp)
-            }
-        }
-        Box(
-            modifier = Modifier
-                .width(130.dp)
-                .height(4.dp)
-                .clip(CircleShape)
-                .background(colors.onSurface.copy(alpha = 0.14f)),
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Box(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = row.text,
+                    color = colors.onSurface,
+                    style = typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                if (row.complete) {
+                    Text(
+                        text = "✦ 集齐",
+                        color = WaterPalette.Gold,
+                        style = typography.labelSmall,
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = { row.fraction.coerceIn(0f, 1f) },
                 modifier = Modifier
-                    .fillMaxWidth(row.fraction.coerceIn(0f, 1f))
-                    .height(4.dp)
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF4CC2FF), Color(0xFF0C8CE9)))),
+                    .fillMaxWidth()
+                    .height(6.dp),
             )
         }
     }
 }
 
 @Composable
-private fun ChainRowView(row: CodexRow.Chain) {
+private fun NoteCard(
+    row: CodexRow.Note,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Transparent,
+            contentColor = if (row.accent) colors.primary else colors.onSurfaceVariant,
+        ),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+        transformation = transformation,
     ) {
-        row.left.forEachIndexed { index, mini ->
-            if (index > 0) {
-                Text(row.between, color = colors.onSurfaceVariant, fontSize = 8.sp, lineHeight = 10.sp)
-            }
-            TileFace(
-                rank = mini.rank,
-                variant = mini.variant,
-                modifier = Modifier.size(26.dp),
-                showRecipe = false,
-            )
-        }
-        if (row.after != null) {
-            Text(row.after, color = colors.onSurfaceVariant, fontSize = 8.sp, lineHeight = 10.sp)
-        }
-        Text("→", color = colors.onSurfaceVariant, fontSize = 8.sp, lineHeight = 10.sp)
-        if (row.target != null) {
-            TileFace(
-                rank = row.target.rank,
-                variant = row.target.variant,
-                modifier = Modifier.size(26.dp),
-                showRecipe = false,
-            )
-        } else {
-            MysteryTile(26.dp, Modifier.size(26.dp))
-        }
         Text(
-            text = row.name,
-            modifier = Modifier.weight(1f),
-            color = colors.onSurface,
-            fontSize = 7.sp,
-            lineHeight = 9.sp,
-            fontWeight = FontWeight.Medium,
+            text = row.text,
+            color = if (row.accent) colors.primary else colors.onSurfaceVariant,
+            style = if (row.accent) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
 @Composable
-private fun EntryCard(entryId: String, count: Int) {
-    val config = Content.DEFAULT_CONFIG
-    val entry = entryById(config, entryId) ?: return
+private fun ChainCard(
+    row: CodexRow.Chain,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+) {
     val colors = MaterialTheme.colorScheme
-    val rank = if (entry.rarity == "myth") config.mythRank else config.codexRank
-    val rarity = Content.RARITIES[entry.rarity]
-    val rarityColor = rarity?.let { runCatching { Color(android.graphics.Color.parseColor(it.color)) }.getOrDefault(WaterPalette.Gold) }
-        ?: colors.onSurfaceVariant
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.surfaceContainerLow.copy(alpha = 0.88f))
-            .padding(5.dp),
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        transformation = transformation,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            row.left.forEachIndexed { index, mini ->
+                if (index > 0) {
+                    Text(
+                        text = row.between,
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+                TileFace(
+                    rank = mini.rank,
+                    variant = mini.variant,
+                    modifier = Modifier.size(26.dp),
+                    showRecipe = false,
+                )
+            }
+            if (row.after != null) {
+                Text(
+                    text = row.after,
+                    color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            Text(
+                text = "→",
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            if (row.target != null) {
+                TileFace(
+                    rank = row.target.rank,
+                    variant = row.target.variant,
+                    modifier = Modifier.size(26.dp),
+                    showRecipe = false,
+                )
+            } else {
+                MysteryTile(26.dp, Modifier.size(26.dp))
+            }
+            Text(
+                text = row.name,
+                modifier = Modifier.weight(1f),
+                color = colors.onSurface,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 2,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EntryCard(
+    entryId: String,
+    count: Int,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+) {
+    val config = Content.DEFAULT_CONFIG
+    val entry = entryById(config, entryId) ?: return
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    val rank = if (entry.rarity == "myth") config.mythRank else config.codexRank
+    val rarity = Content.RARITIES[entry.rarity]
+    val rarityColor = rarity?.let {
+        runCatching { Color(android.graphics.Color.parseColor(it.color)) }.getOrDefault(WaterPalette.Gold)
+    } ?: colors.onSurfaceVariant
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        transformation = transformation,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TileFace(
                 rank = rank,
                 variant = entry.id,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(34.dp),
                 showRecipe = false,
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -272,56 +396,68 @@ private fun EntryCard(entryId: String, count: Int) {
                     Text(
                         text = entry.name,
                         color = colors.onSurface,
-                        fontSize = 9.5.sp,
-                        lineHeight = 11.sp,
+                        style = typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                     )
                     if (count > 1) {
-                        Text(text = "×$count", color = colors.onSurfaceVariant, fontSize = 7.sp, lineHeight = 9.sp)
+                        Text(
+                            text = "×$count",
+                            color = colors.onSurfaceVariant,
+                            style = typography.labelSmall,
+                        )
                     }
                 }
                 Text(
                     text = if (entry.kind == "special") "特殊合成" else (rarity?.label ?: entry.rarity),
                     color = rarityColor,
-                    fontSize = 6.5.sp,
-                    lineHeight = 8.sp,
+                    style = typography.labelSmall,
                 )
             }
         }
         val lore = loreOf(entry.id)
         if (lore.isNotEmpty()) {
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = lore,
-                color = colors.onSurface.copy(alpha = 0.88f),
-                fontSize = 7.5.sp,
-                lineHeight = 10.5.sp,
+                color = colors.onSurface.copy(alpha = 0.9f),
+                style = typography.bodySmall,
             )
         }
     }
 }
 
 @Composable
-private fun MysteryCard(text: String) {
+private fun MysteryCard(
+    text: String,
+    modifier: Modifier,
+    transformation: SurfaceTransformation,
+) {
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.surfaceContainerLow.copy(alpha = 0.7f))
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        transformation = transformation,
     ) {
-        Text("？", color = colors.onSurface.copy(alpha = 0.5f), fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
-        Text(
-            text = text,
-            color = colors.onSurfaceVariant,
-            fontSize = 7.sp,
-            lineHeight = 10.sp,
-            textAlign = TextAlign.Center,
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = "？",
+                color = colors.onSurface.copy(alpha = 0.5f),
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = text,
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

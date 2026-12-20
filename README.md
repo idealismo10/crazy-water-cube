@@ -21,7 +21,8 @@ v4.1.1 改了电脑端的图鉴：不再是铺满整屏的底部抽屉，而是�
 给三星 Galaxy Watch5 Pro（SM-R920）等 Wear OS 3+ 手表做了原生版：Kotlin + Compose for Wear OS，
 界面独立重写，规则 / 词条 / 配方 / 文案仍与网页版同源（由脚本从 `src/game/` 生成）。
 
-- 棋盘用滑动操作；图鉴、开场和所有弹层用**触控表圈 / 旋转表冠**（`ScalingLazyColumn`）滚动，触控滑动也始终可用。
+- 界面采用 **Material 3 Expressive**（Compose for Wear OS 1.7.2）：`TransformingLazyColumn`、`ScreenScaffold`、`Card`、`ButtonGroup`、`EdgeButton` 与 expressive 动效。
+- 棋盘用滑动操作；图鉴、开场和所有弹层用**触控表圈 / 旋转表冠**（`TransformingLazyColumn`）滚动，触控滑动也始终可用。
 - 震动反馈、猫叫 / 失败音效、常亮、息屏 / 退后台自动存档、主题三态。
 - Wear OS 瓷砖（最高分 / 图鉴进度 / 继续游戏）与表盘复杂功能（最高分）。
 - `JWC1.` 存档码与网页版互通，手机 ↔ 手表可手动搬进度；未做开发者模式和自动同步。
@@ -242,7 +243,7 @@ npm run pages     # 手动发布到 GitHub Pages（gh-pages 分支）；平时 p
   首次打开会比 v3.4.0 慢。
 - 玻璃组件目录 `src/components/liquid-glass/` 逐字未改（`npm run verify` 会按 `docs/liquid-glass.sha256` 校验），
   定制只通过 props / class。
-- 手表版（Wear OS）已通过 JVM 规则差分测试、APK 构建与 Lint，但**尚未在 Galaxy Watch5 Pro 真机上安装目视验证**（圆屏布局、触控表圈滚动、震动、瓷砖 / 复杂功能待真机确认）。
+- 手表版（Wear OS）已通过 JVM 规则差分测试、APK 构建与 Lint，界面已升级为 Material 3 Expressive；但**尚未在 Galaxy Watch5 Pro 真机上安装目视验证**（圆屏布局、触控表圈滚动、震动、瓷砖 / 复杂功能待真机确认）。
 - 图鉴进度条：未集齐时只显示比例，不显示总数（保留旧悬念规则）；集齐后才显示「共 49 条」与「未完待续」。
   从旧版本升上来的玩家，图鉴会从「已集齐」重新显示未集齐，等新词条收齐后才会再次出现「未完待续」。
 - 「隋」「李娜」没有解释文案是用户明确要求，不是漏写；以后要加回来只改 `lore.ts`。

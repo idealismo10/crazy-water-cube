@@ -1,10 +1,15 @@
 package com.idealismo.watercube
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.MotionScheme
+import androidx.wear.compose.material3.Shapes
+import androidx.wear.compose.material3.Typography
 
 enum class ThemeMode(val storageValue: String, val label: String) {
     AUTO("auto", "跟随系统"),
@@ -88,6 +93,15 @@ val WaterDarkColors = ColorScheme(
     onErrorContainer = Color(0xFFFFD6D6),
 )
 
+/** Material 3 Expressive 的圆角尺度：比旧界面更圆、更柔和，贴合圆屏。 */
+val WaterShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(34.dp),
+)
+
 @Composable
 fun WaterCubeTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     val dark = when (mode) {
@@ -95,7 +109,14 @@ fun WaterCubeTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    MaterialTheme(colorScheme = if (dark) WaterDarkColors else WaterLightColors, content = content)
+    // MotionScheme.expressive() 让 M3 组件、列表变形、Tile 动画统一使用 M3 Expressive 的弹簧动效。
+    MaterialTheme(
+        colorScheme = if (dark) WaterDarkColors else WaterLightColors,
+        typography = Typography(),
+        shapes = WaterShapes,
+        motionScheme = MotionScheme.expressive(),
+        content = content,
+    )
 }
 
 object WaterPalette {
