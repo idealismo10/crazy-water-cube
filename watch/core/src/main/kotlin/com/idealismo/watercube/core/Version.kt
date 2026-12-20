@@ -64,4 +64,15 @@ fun detectVersionChange(
     return if (legacy == current) null else VersionChange(from = legacy, to = current)
 }
 
-fun versionChangeText(change: VersionChange): String = "v${change.from} → v${change.to}"
+/**
+ * 版本号变动；notes 里给当前版本写了更新说明就再附一行（v4.1.0 起）。
+ * 不传 notes 时只显示版本号（v4.0.0 及以前的行为）。
+ */
+fun versionChangeText(
+    change: VersionChange,
+    notes: Map<String, String>? = null,
+): String {
+    val base = "v${change.from} → v${change.to}"
+    val note = notes?.get(change.to)
+    return if (!note.isNullOrEmpty()) "$base\n$note" else base
+}

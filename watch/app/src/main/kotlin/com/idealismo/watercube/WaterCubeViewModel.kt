@@ -277,7 +277,7 @@ class WaterCubeViewModel(app: Application) : AndroidViewModel(app) {
                 DialogSpec(
                     eyebrow = "版本更新",
                     title = "版本已更新",
-                    text = versionChangeText(update),
+                    text = versionChangeText(update, Content.VERSION_NOTES),
                     actions = listOf(DialogAction("开始玩", primary = true)),
                     onClose = { finishEnter(afterEnter) },
                 ),
@@ -316,7 +316,9 @@ class WaterCubeViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             emptyList()
         }
-        val result = move(state, dir, config, rng)
+        // v4.1.0 规则一：把已收录的词条 id 传给引擎，用于抽取降权
+        val collectedIds = codexCounts.filterValues { it > 0 }.keys.toSet()
+        val result = move(state, dir, config, rng, collectedIds)
         if (!result.moved) {
             audio.play("invalid")
             haptics.invalid()

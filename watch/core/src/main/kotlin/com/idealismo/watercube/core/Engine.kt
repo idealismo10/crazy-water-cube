@@ -104,7 +104,7 @@ internal sealed interface PairResult {
     data class Rank(val rank: Int) : PairResult
 }
 
-private fun matches(matcher: TileMatcher, tile: Tile): Boolean = when (matcher) {
+internal fun matches(matcher: TileMatcher, tile: Tile): Boolean = when (matcher) {
     is TileMatcher.Variant -> tile.variant == matcher.variant
     is TileMatcher.Rank -> tile.rank == matcher.rank && tile.variant == null
 }
@@ -133,9 +133,20 @@ private fun matchMythRecipe(a: Tile, b: Tile): MythRecipe? {
     return null
 }
 
+/** 记赢赢的词条 id（真通关产物，v4.1.0 规则三的主角） */
+private const val JI_YING_YING = "ji-ying-ying"
+/** 「记赢赢 + 会成」的产物 id：规则三里唯一放行的例外（B 方案） */
+private const val JI_HUI_CHENG = "ji-hui-cheng"
+
 internal fun pairResult(config: GameConfig, a: Tile, b: Tile): PairResult? {
+    // 记赢赢 × 记赢赢 → 随机传奇（v3.0，优先于一切普通判定；未配置传奇池的自定义配置不启用）
     if ((config.codex?.myths?.size ?: 0) > 0 && matchMythRecipe(a, b) != null) return PairResult.Myth
     val product = matchRecipe(a, b)
+    // v4.1.0 规则三：记赢赢只认记赢赢（上面已接住）和「会成」（→ 记会成，B 例外）；
+    // 与其它任何方块（含普通词条）相撞都不合成。判负会因此提前，这是预期效果。
+    if (a.variant == JI_YING_YING || b.variant == JI_YING_YING) {
+        return if (product != null && product.entry.id == JI_HUI_CHENG) PairResult.Special(product) else null
+    }
     if (product != null) return PairResult.Special(product)
     if (a.rank != b.rank || !canMergeRank(config, a.rank)) return null
     val rank = mergedRankOf(config, a.rank)
@@ -147,13 +158,17 @@ internal fun pairResult(config: GameConfig, a: Tile, b: Tile): PairResult? {
 /* 随机与生成                                                          */
 /* ------------------------------------------------------------------ */
 
-internal fun drawCodexEntry(entries: List<CodexEntry>, rng: Rng): CodexEntry {
+internal fun drawCodexEntry(
+    entries: List<CodexEntry>,
+    rng: Rng,
+    weightOfEntry: (CodexEntry) -> Double = ::baseWeightOf,
+): CodexEntry {
     if (entries.isEmpty()) throw IllegalStateException("词条池为空")
     var total = 0.0
-    for (entry in entries) total += if (entry.weight > 0) entry.weight else 1.0
+    for (entry in entries) total += weightOfEntry(entry)
     var roll = min(max(rng(), 0.0), 0.999999999) * total
     for (entry in entries) {
-        roll -= if (entry.weight > 0) entry.weight else 1.0
+        roll -= weightOfEntry(entry)
         if (roll < 0) return entry
     }
     return entries.last()
@@ -201,9 +216,42 @@ private fun spawnRandom(
     return Spawn(id = tile.id, rank = tile.rank, cell = cell) to (nextId + 1)
 }
 
-private fun drawEntry(config: GameConfig, rng: Rng): CodexEntry {
+/**
+ * v4.1.0 规则二：棋盘上「等着配对」的词条，它的伙伴如果在随机抽取池里就加权。
+ * 只认两件事：等着配对的必须是词条方块（含特殊产物），等级方块不参与；
+ * 伙伴必须是随机抽取池里的词条，等级方块与隐藏产物不在池子里、不加权。
+ */
+fun wantedPartners(config: GameConfig, state: GameState): Set<String> {
+    val wanted = LinkedHashSet<String>()
+    val pool = config.codex?.entries
+    if (pool.isNullOrEmpty()) return wanted
+    val inPool = pool.mapTo(HashSet()) { it.id }
+    for (tile in state.cells) {
+        if (tile == null || tile.variant == null) continue
+        for (recipe in Content.RECIPES) {
+            val other = when {
+                matches(recipe.a, tile) -> recipe.b
+                matches(recipe.b, tile) -> recipe.a
+                else -> null
+            } ?: continue
+            if (other is TileMatcher.Variant && other.variant in inPool) wanted.add(other.variant)
+        }
+    }
+    return wanted
+}
+
+/** 随机词条抽取：v4.1.0 起按「已收录降权 + 伙伴加权」后的动态权重抽 */
+private fun drawEntry(
+    config: GameConfig,
+    rng: Rng,
+    collected: Set<String>,
+    wanted: Set<String>,
+): CodexEntry {
     val entries = config.codex?.entries ?: emptyList()
-    return drawCodexEntry(entries, rng)
+    // 图鉴全收录时所有条目同乘系数等于没变，直接跳过（省浮点误差）
+    val allCollected = entries.isNotEmpty() && entries.all { it.id in collected }
+    val known = if (allCollected) emptySet() else collected
+    return drawCodexEntry(entries, rng) { weightOf(it, known, wanted) }
 }
 
 private fun drawMythEntry(config: GameConfig, rng: Rng): CodexEntry {
@@ -270,6 +318,7 @@ fun move(
     dir: Direction,
     config: GameConfig = Content.DEFAULT_CONFIG,
     rng: Rng = Math::random,
+    collected: Set<String> = emptySet(),
 ): MoveResult {
     val noop = MoveResult(
         moved = false,
@@ -293,6 +342,8 @@ fun move(
     var scoreGain = 0
     var justTrueWon = false
     val mult = buffMultiplier(state.buffs)
+    // v4.1.0 规则一 / 规则二：按移动开始时的图鉴与棋盘算抽取权重
+    val wanted = wantedPartners(config, state)
 
     for (line in linesFor(config.size, dir)) {
         val entries = ArrayList<Entry>()
@@ -334,7 +385,7 @@ fun move(
                         gained = Math.round(pointsForRank(config, config.mythRank) * mult).toInt()
                     }
                     PairResult.Codex -> {
-                        val entry = drawEntry(config, rng)
+                        val entry = drawEntry(config, rng, collected, wanted)
                         resultTile = Tile(targetId, config.codexRank, entry.id)
                         gained = Math.round((config.codex?.points ?: 0) * mult).toInt()
                     }

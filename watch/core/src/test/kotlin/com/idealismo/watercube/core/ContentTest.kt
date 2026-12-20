@@ -14,10 +14,16 @@ class ContentTest {
     @Test
     fun defaultConfigMatchesWeb() {
         assertEquals("疯狂水立方", Content.GAME_NAME)
-        assertEquals("3.4.0", Content.GAME_VERSION)
+        assertEquals("4.1.1", Content.GAME_VERSION)
         assertEquals("军 → 赢² → 水³ → Lec → OLD FIVE", Content.GAME_TAGLINE)
         assertEquals("2.2.2", Content.LEGACY_VERSION)
         assertEquals("JWC1.", Content.SAVE_CODE_PREFIX)
+        assertEquals("机制优化", Content.VERSION_NOTES["4.1.0"])
+        assertEquals("电脑端图鉴改版", Content.VERSION_NOTES["4.1.1"])
+        assertEquals(0.45, Content.COLLECTED_FACTOR)
+        assertEquals(0.15, Content.MIN_WEIGHT)
+        assertEquals(3.0, Content.PARTNER_BOOST)
+        assertEquals(8.0, Content.WEIGHT_CAP)
         assertEquals(4, config.size)
         assertEquals(4, config.winRank)
         assertEquals(20, config.undoLimit)

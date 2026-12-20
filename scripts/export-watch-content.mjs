@@ -21,9 +21,13 @@ import {
 } from '../src/game/config.ts';
 import {
   CODEX_ENTRIES,
+  COLLECTED_FACTOR,
   LEGACY_MISLABELED_MYTH_IDS,
+  MIN_WEIGHT,
   MYTH_ENTRIES,
+  PARTNER_BOOST,
   RARITIES,
+  WEIGHT_CAP,
 } from '../src/game/codex.ts';
 import {
   MYTH_RECIPES,
@@ -38,6 +42,7 @@ import {
   GAME_TAGLINE,
   GAME_VERSION,
   LEGACY_VERSION,
+  VERSION_NOTES,
 } from '../src/game/meta.ts';
 import {
   SAVE_CODE_PREFIX,
@@ -193,6 +198,16 @@ function generateContentKt() {
   lines.push(`    const val LEGACY_VERSION: String = ${ktString(LEGACY_VERSION)}`);
   lines.push(`    const val ABOUT_TEXT: String = ${ktString(ABOUT_TEXT)}`);
   lines.push(`    const val SAVE_CODE_PREFIX: String = ${ktString(SAVE_CODE_PREFIX)}`);
+  lines.push(`    const val COLLECTED_FACTOR: Double = ${ktDouble(COLLECTED_FACTOR)}`);
+  lines.push(`    const val MIN_WEIGHT: Double = ${ktDouble(MIN_WEIGHT)}`);
+  lines.push(`    const val PARTNER_BOOST: Double = ${ktDouble(PARTNER_BOOST)}`);
+  lines.push(`    const val WEIGHT_CAP: Double = ${ktDouble(WEIGHT_CAP)}`);
+  lines.push('');
+  lines.push('    val VERSION_NOTES: Map<String, String> = mapOf(');
+  for (const [version, note] of Object.entries(VERSION_NOTES)) {
+    lines.push(`        ${ktString(version)} to ${ktString(note)},`);
+  }
+  lines.push('    )');
   lines.push('');
 
   lines.push('    val TIERS: List<Tier> = listOf(');
@@ -441,12 +456,13 @@ function makeBoard(placements, opts = {}) {
   return board(rows, opts);
 }
 
-function makeScenario(name, initialState, rngSpec, dirs) {
+function makeScenario(name, initialState, rngSpec, dirs, collected = []) {
   const rng = rngFromSpec(rngSpec);
+  const collectedSet = new Set(collected);
   let state = initialState;
   const steps = [];
   for (const dir of dirs) {
-    const result = move(state, dir, CONFIG, rng);
+    const result = move(state, dir, CONFIG, rng, { collected: collectedSet });
     steps.push({ dir, result: encodeResult(result) });
     state = result.state;
   }
@@ -454,6 +470,7 @@ function makeScenario(name, initialState, rngSpec, dirs) {
     name,
     rng: rngSpec,
     initial: encodeState(initialState),
+    collected: [...collectedSet],
     canMoveBefore: canMove(initialState, CONFIG),
     steps,
     final: encodeState(state),
@@ -763,6 +780,100 @@ function generateGolden() {
         [0, 2, [6, 'yingtao']],
       ]),
       SEQ(0, 0),
+      ['left'],
+    ),
+  );
+
+  // v4.1.0：规则一（已收录降权）/ 规则二（伙伴加权）/ 规则三（记赢赢只认记赢赢和会成）
+  scenarios.push(
+    makeScenario(
+      'rule1-collected-sui-lowers-weight',
+      makeBoard([
+        [0, 0, 4],
+        [0, 1, 4],
+      ]),
+      SEQ(0.1, 0, 0),
+      ['left'],
+      ['sui'],
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule1-all-collected-same-as-empty',
+      makeBoard([
+        [0, 0, 4],
+        [0, 1, 4],
+      ]),
+      SEQ(0.43, 0, 0),
+      ['left'],
+      CONFIG.codex.entries.map((entry) => entry.id),
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule2-wanted-gang-boosted',
+      makeBoard([
+        [0, 0, 4],
+        [0, 1, 4],
+        [0, 3, [5, 'sui']],
+      ]),
+      SEQ(0.6, 0, 0),
+      ['left'],
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule2-wanted-na-from-li',
+      makeBoard([
+        [0, 0, 4],
+        [0, 1, 4],
+        [0, 3, [5, 'li']],
+      ]),
+      SEQ(0.6, 0, 0),
+      ['left'],
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule3-ji-ying-ying-slides-over-sui',
+      makeBoard([
+        [0, 1, [5, 'ji-ying-ying']],
+        [0, 2, [5, 'sui']],
+      ]),
+      SEQ(0, 0, 0),
+      ['left'],
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule3-ji-ying-ying-slides-over-myth',
+      makeBoard([
+        [0, 1, [5, 'ji-ying-ying']],
+        [0, 2, [6, 'yingtao']],
+      ]),
+      SEQ(0, 0, 0),
+      ['left'],
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule3-ji-ying-ying-huicheng-special',
+      makeBoard([
+        [0, 0, [5, 'ji-ying-ying']],
+        [0, 1, [5, 'huicheng']],
+      ]),
+      SEQ(0, 0, 0),
+      ['left'],
+    ),
+  );
+  scenarios.push(
+    makeScenario(
+      'rule3-ji-ying-ying-level-slide',
+      makeBoard([
+        [0, 1, [5, 'ji-ying-ying']],
+        [0, 2, 0],
+      ]),
+      SEQ(0, 0, 0),
       ['left'],
     ),
   );

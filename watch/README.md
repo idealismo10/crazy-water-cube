@@ -13,6 +13,9 @@
 - 完整游戏规则：4×4 棋盘、固定合成链、49 条图鉴、7 种特殊配方、传奇池、隐藏真通关、
   限时 / 永久增益（多个增益乘算叠加）、最多 20 步撤销、词条首次收录解释卡、假通关 / 真通关、
   传奇现世全屏弹层、结束判定、版本更新提示。
+- v4.1.0 机制已同步：已收录词条抽取降权（×0.45、下限 0.15）、棋盘上等着配对的词条让伙伴加权
+  （×3、封顶 8）、记赢赢只认记赢赢与「会成」（其余相撞只滑动不合）；版本更新提示带更新说明
+  （如 v4.1.1「电脑端图鉴改版」）。
 - 图鉴：合成链 / 词条两页，悬念规则与网页版一致（未收录不剧透、进度条不显示总数直到集齐、
   特殊产物首次触发前打码、传奇分区在记赢赢首次收集前整节隐藏）。
 - 旋转输入：`ScalingLazyColumn` 自带 rotary 支持（`androidx.wear.compose.foundation.lazy`），
@@ -53,7 +56,7 @@
 
 ```bash
 cd watch
-./gradlew :core:test              # 33 个 JVM 用例：内容 / 引擎 / 存档 / 版本 / 差分向量
+./gradlew :core:test              # 41 个 JVM 用例：内容 / 引擎 / 存档 / 版本 / 差分向量
 ./gradlew :app:assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -90,8 +93,9 @@ node scripts/export-watch-content.mjs --check   # 校验生成物是否最新（
 cd watch && ./gradlew :core:test               # 重新跑差分测试
 ```
 
-- 加词条 / 配方 / 文案：只改 `src/game/`，再运行上面两条命令；若改了规则引擎本身，
-  还需要同步移植 `watch/core/.../Engine.kt`，golden 差分测试会对照 TS 引擎抓出偏差。
+- 加词条 / 配方 / 文案：只改 `src/game/`，再运行上面两条命令；若改了规则引擎本身
+  （例如 v4.1.0 的动态抽取权重），还需要同步移植 `watch/core/.../Engine.kt` 与 `Content.kt`，
+  golden 差分测试会对照 TS 引擎抓出偏差。
 - 生成的 `ContentGenerated.kt`（包 `com.idealismo.watercube.core`）和
   `watch/core/src/test/resources/golden.json` 不要手改。
 
@@ -108,12 +112,13 @@ cd watch && ./gradlew :core:test               # 重新跑差分测试
    游戏里导出 `JWC1.` 存档码。
 
 `gradle.properties` 里没有机器相关的 SDK 路径；`local.properties` 由各自开发机填写
-（`sdk.dir=/path/to/android-sdk`）。
+（`sdk.dir=/path/to/android-sdk`）。当前版本 `4.1.1-watch.1`（versionCode 4110，对应网页版 4.1.1）。
 
 ## 验证状态
 
-- ✅ JVM：33 个 core 用例全绿（`--rerun-tasks`），含 7 组对照 TS 引擎的差分向量、存档码、
-  版本检测、内容规模（33 + 7 + 9 = 49、权重和 66、签名 `jun|win|water|lec|liu`）。
+- ✅ JVM：41 个 core 用例全绿（`--rerun-tasks`），含对照 TS 引擎的差分向量、v4.1.0 规则
+  一 / 二 / 三专项断言、存档码、版本检测（含更新说明）、内容规模（33 + 7 + 9 = 49、权重和 66、
+  签名 `jun|win|water|lec|liu`）。
 - ✅ 构建：`:app:assembleDebug` / `:app:assembleRelease` 成功；APK 签名用 v2 校验通过；
   Lint 0 error（18 warning 多为依赖版本提示与故意关闭的滑动返回）。
 - ✅ 手机冒烟测试（Android 17，**不是穿戴设备**，仅验证逻辑 / 启动）：同一 APK 装到手机上
@@ -137,7 +142,7 @@ watch/
       SaveTransfer.kt        JWC1 存档码
       Version.kt             版本更新检测
       Json.kt                数字 / JSON 辅助
-    src/test/...             33 个用例 + golden.json 差分向量
+    src/test/...             41 个用例 + golden.json 差分向量
   app/                       Wear OS 应用
     src/main/kotlin/com/idealismo/watercube/
       MainActivity.kt        入口 / 返回处理 / 常亮 / 退出

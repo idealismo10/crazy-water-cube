@@ -492,6 +492,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -654,6 +655,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -843,6 +845,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1011,6 +1014,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1171,6 +1175,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1331,6 +1336,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1485,6 +1491,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1645,6 +1652,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1817,6 +1825,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -1999,6 +2008,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -2167,6 +2177,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -2335,6 +2346,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -2503,6 +2515,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -2671,6 +2684,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -2839,6 +2853,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -3007,6 +3022,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -3175,6 +3191,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -3351,6 +3368,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -3556,6 +3574,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -3718,6 +3737,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -3880,6 +3900,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -4042,6 +4063,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -4210,6 +4232,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -4371,6 +4394,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -4454,6 +4478,1378 @@
             "id": 2,
             "rank": 6,
             "variant": "yingtao"
+          },
+          {
+            "id": 3,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 1,
+        "nextId": 4,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule1-collected-sui-lowers-weight",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0.1,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 4,
+            "variant": null
+          },
+          {
+            "id": 2,
+            "rank": 4,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 3,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [
+        "sui"
+      ],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 3,
+                  "rank": 5,
+                  "variant": "sui-ring"
+                },
+                {
+                  "id": 4,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 64,
+              "moves": 1,
+              "nextId": 5,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 2,
+                "rank": 4,
+                "from": 1,
+                "to": 0
+              }
+            ],
+            "merges": [
+              {
+                "sources": [
+                  1,
+                  2
+                ],
+                "targetId": 3,
+                "rank": 5,
+                "cell": 0,
+                "gained": 64,
+                "variant": "sui-ring"
+              }
+            ],
+            "spawn": {
+              "id": 4,
+              "rank": 0,
+              "cell": 1
+            },
+            "scoreGain": 64,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": [
+              {
+                "entryId": "sui-ring",
+                "name": "隋圆",
+                "cell": 0
+              }
+            ]
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "sui-ring"
+          },
+          {
+            "id": 4,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 64,
+        "moves": 1,
+        "nextId": 5,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule1-all-collected-same-as-empty",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0.43,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 4,
+            "variant": null
+          },
+          {
+            "id": 2,
+            "rank": 4,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 3,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [
+        "sui",
+        "eyu-qi",
+        "sui-ring",
+        "eyu-shi-jun",
+        "ji",
+        "bayi",
+        "hongmei",
+        "jinshan",
+        "fuli",
+        "li",
+        "na",
+        "xiaoming",
+        "yanzi",
+        "doubao",
+        "biao",
+        "huicheng",
+        "xiaoyu",
+        "gang",
+        "weihai",
+        "dingjian",
+        "junzhu",
+        "chenglong",
+        "batian",
+        "neng",
+        "zhaoyiming",
+        "sudailiao",
+        "zuolun",
+        "yu-zi",
+        "he-si",
+        "meihui",
+        "zhaojun",
+        "xiangjun",
+        "xiaofeng"
+      ],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 3,
+                  "rank": 5,
+                  "variant": "yanzi"
+                },
+                {
+                  "id": 4,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 64,
+              "moves": 1,
+              "nextId": 5,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 2,
+                "rank": 4,
+                "from": 1,
+                "to": 0
+              }
+            ],
+            "merges": [
+              {
+                "sources": [
+                  1,
+                  2
+                ],
+                "targetId": 3,
+                "rank": 5,
+                "cell": 0,
+                "gained": 64,
+                "variant": "yanzi"
+              }
+            ],
+            "spawn": {
+              "id": 4,
+              "rank": 0,
+              "cell": 1
+            },
+            "scoreGain": 64,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": [
+              {
+                "entryId": "yanzi",
+                "name": "燕子",
+                "cell": 0
+              }
+            ]
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "yanzi"
+          },
+          {
+            "id": 4,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 64,
+        "moves": 1,
+        "nextId": 5,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule2-wanted-gang-boosted",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0.6,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 4,
+            "variant": null
+          },
+          {
+            "id": 2,
+            "rank": 4,
+            "variant": null
+          },
+          null,
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "sui"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 4,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 4,
+                  "rank": 5,
+                  "variant": "gang"
+                },
+                {
+                  "id": 3,
+                  "rank": 5,
+                  "variant": "sui"
+                },
+                {
+                  "id": 5,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 64,
+              "moves": 1,
+              "nextId": 6,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 2,
+                "rank": 4,
+                "from": 1,
+                "to": 0
+              },
+              {
+                "id": 3,
+                "rank": 5,
+                "from": 3,
+                "to": 1
+              }
+            ],
+            "merges": [
+              {
+                "sources": [
+                  1,
+                  2
+                ],
+                "targetId": 4,
+                "rank": 5,
+                "cell": 0,
+                "gained": 64,
+                "variant": "gang"
+              }
+            ],
+            "spawn": {
+              "id": 5,
+              "rank": 0,
+              "cell": 2
+            },
+            "scoreGain": 64,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": [
+              {
+                "entryId": "gang",
+                "name": "钢",
+                "cell": 0
+              }
+            ]
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 4,
+            "rank": 5,
+            "variant": "gang"
+          },
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "sui"
+          },
+          {
+            "id": 5,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 64,
+        "moves": 1,
+        "nextId": 6,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule2-wanted-na-from-li",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0.6,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 4,
+            "variant": null
+          },
+          {
+            "id": 2,
+            "rank": 4,
+            "variant": null
+          },
+          null,
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "li"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 4,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 4,
+                  "rank": 5,
+                  "variant": "gang"
+                },
+                {
+                  "id": 3,
+                  "rank": 5,
+                  "variant": "li"
+                },
+                {
+                  "id": 5,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 64,
+              "moves": 1,
+              "nextId": 6,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 2,
+                "rank": 4,
+                "from": 1,
+                "to": 0
+              },
+              {
+                "id": 3,
+                "rank": 5,
+                "from": 3,
+                "to": 1
+              }
+            ],
+            "merges": [
+              {
+                "sources": [
+                  1,
+                  2
+                ],
+                "targetId": 4,
+                "rank": 5,
+                "cell": 0,
+                "gained": 64,
+                "variant": "gang"
+              }
+            ],
+            "spawn": {
+              "id": 5,
+              "rank": 0,
+              "cell": 2
+            },
+            "scoreGain": 64,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": [
+              {
+                "entryId": "gang",
+                "name": "钢",
+                "cell": 0
+              }
+            ]
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 4,
+            "rank": 5,
+            "variant": "gang"
+          },
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "li"
+          },
+          {
+            "id": 5,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 64,
+        "moves": 1,
+        "nextId": 6,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule3-ji-ying-ying-slides-over-sui",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          null,
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 5,
+            "variant": "sui"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 3,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 1,
+                  "rank": 5,
+                  "variant": "ji-ying-ying"
+                },
+                {
+                  "id": 2,
+                  "rank": 5,
+                  "variant": "sui"
+                },
+                {
+                  "id": 3,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 0,
+              "moves": 1,
+              "nextId": 4,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 1,
+                "rank": 5,
+                "from": 1,
+                "to": 0
+              },
+              {
+                "id": 2,
+                "rank": 5,
+                "from": 2,
+                "to": 1
+              }
+            ],
+            "merges": [],
+            "spawn": {
+              "id": 3,
+              "rank": 0,
+              "cell": 2
+            },
+            "scoreGain": 0,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": []
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 5,
+            "variant": "sui"
+          },
+          {
+            "id": 3,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 1,
+        "nextId": 4,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule3-ji-ying-ying-slides-over-myth",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          null,
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 6,
+            "variant": "yingtao"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 3,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 1,
+                  "rank": 5,
+                  "variant": "ji-ying-ying"
+                },
+                {
+                  "id": 2,
+                  "rank": 6,
+                  "variant": "yingtao"
+                },
+                {
+                  "id": 3,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 0,
+              "moves": 1,
+              "nextId": 4,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 1,
+                "rank": 5,
+                "from": 1,
+                "to": 0
+              },
+              {
+                "id": 2,
+                "rank": 6,
+                "from": 2,
+                "to": 1
+              }
+            ],
+            "merges": [],
+            "spawn": {
+              "id": 3,
+              "rank": 0,
+              "cell": 2
+            },
+            "scoreGain": 0,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": []
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 6,
+            "variant": "yingtao"
+          },
+          {
+            "id": 3,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 1,
+        "nextId": 4,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule3-ji-ying-ying-huicheng-special",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 5,
+            "variant": "huicheng"
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 3,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 3,
+                  "rank": 5,
+                  "variant": "ji-hui-cheng"
+                },
+                {
+                  "id": 4,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 256,
+              "moves": 1,
+              "nextId": 5,
+              "won": false,
+              "trueWon": false,
+              "buffs": [
+                {
+                  "id": "ji-hui-cheng",
+                  "label": "记会成·必成",
+                  "mult": 2,
+                  "movesLeft": 10
+                }
+              ],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 2,
+                "rank": 5,
+                "from": 1,
+                "to": 0
+              }
+            ],
+            "merges": [
+              {
+                "sources": [
+                  1,
+                  2
+                ],
+                "targetId": 3,
+                "rank": 5,
+                "cell": 0,
+                "gained": 256,
+                "variant": "ji-hui-cheng"
+              }
+            ],
+            "spawn": {
+              "id": 4,
+              "rank": 0,
+              "cell": 1
+            },
+            "scoreGain": 256,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": []
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 3,
+            "rank": 5,
+            "variant": "ji-hui-cheng"
+          },
+          {
+            "id": 4,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 256,
+        "moves": 1,
+        "nextId": 5,
+        "won": false,
+        "trueWon": false,
+        "buffs": [
+          {
+            "id": "ji-hui-cheng",
+            "label": "记会成·必成",
+            "mult": 2,
+            "movesLeft": 10
+          }
+        ],
+        "over": false
+      },
+      "canMoveAfter": true
+    },
+    {
+      "name": "rule3-ji-ying-ying-level-slide",
+      "rng": {
+        "kind": "sequence",
+        "values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "initial": {
+        "cells": [
+          null,
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 0,
+            "variant": null
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "score": 0,
+        "moves": 0,
+        "nextId": 3,
+        "won": false,
+        "trueWon": false,
+        "buffs": [],
+        "over": false
+      },
+      "collected": [],
+      "canMoveBefore": true,
+      "steps": [
+        {
+          "dir": "left",
+          "result": {
+            "moved": true,
+            "state": {
+              "cells": [
+                {
+                  "id": 1,
+                  "rank": 5,
+                  "variant": "ji-ying-ying"
+                },
+                {
+                  "id": 2,
+                  "rank": 0,
+                  "variant": null
+                },
+                {
+                  "id": 3,
+                  "rank": 0,
+                  "variant": null
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "score": 0,
+              "moves": 1,
+              "nextId": 4,
+              "won": false,
+              "trueWon": false,
+              "buffs": [],
+              "over": false
+            },
+            "slides": [
+              {
+                "id": 1,
+                "rank": 5,
+                "from": 1,
+                "to": 0
+              },
+              {
+                "id": 2,
+                "rank": 0,
+                "from": 2,
+                "to": 1
+              }
+            ],
+            "merges": [],
+            "spawn": {
+              "id": 3,
+              "rank": 0,
+              "cell": 2
+            },
+            "scoreGain": 0,
+            "justWon": false,
+            "justTrueWon": false,
+            "codexDraws": []
+          }
+        }
+      ],
+      "final": {
+        "cells": [
+          {
+            "id": 1,
+            "rank": 5,
+            "variant": "ji-ying-ying"
+          },
+          {
+            "id": 2,
+            "rank": 0,
+            "variant": null
           },
           {
             "id": 3,
@@ -4592,6 +5988,7 @@
         ],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": false,
       "steps": [
         {
@@ -4905,6 +6302,7 @@
         "buffs": [],
         "over": true
       },
+      "collected": [],
       "canMoveBefore": false,
       "steps": [
         {
@@ -5201,6 +6599,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -5480,6 +6879,7 @@
         ],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -5673,6 +7073,7 @@
         ],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -5848,6 +7249,7 @@
         ],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -6024,6 +7426,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -6224,6 +7627,7 @@
         ],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -6392,6 +7796,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -6544,6 +7949,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {
@@ -10206,6 +11612,7 @@
         "buffs": [],
         "over": false
       },
+      "collected": [],
       "canMoveBefore": true,
       "steps": [
         {

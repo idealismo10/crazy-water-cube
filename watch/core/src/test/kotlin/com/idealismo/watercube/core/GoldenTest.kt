@@ -215,12 +215,18 @@ class GoldenTest {
                 "$name canMoveBefore",
             )
             val rng = rngFromSpec(scenario.getJSONObject("rng"))
+            val collectedArray = scenario.optJSONArray("collected")
+            val collected = if (collectedArray == null) {
+                emptySet()
+            } else {
+                (0 until collectedArray.length()).map { collectedArray.getString(it) }.toSet()
+            }
             val steps = scenario.getJSONArray("steps")
             for (j in 0 until steps.length()) {
                 val step = steps.getJSONObject(j)
                 val dir = directionOf(step.getString("dir"))
                 val expected = resultFromJson(step.getJSONObject("result"))
-                val actual = move(state, dir, config, rng)
+                val actual = move(state, dir, config, rng, collected)
                 assertEquals(expected, actual, "$name step $j (${step.getString("dir")})")
                 state = actual.state
             }

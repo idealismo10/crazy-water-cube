@@ -113,6 +113,18 @@ class VersionTest {
         assertTrue(hasLegacyData(mapGetter(mapOf("jun2048.sound" to "off")), "jun2048"))
         assertFalse(hasLegacyData(mapGetter(mapOf("jun2048.version" to "3.0.2")), "jun2048"))
         assertEquals("v2.2.2 → v2.3.0", versionChangeText(VersionChange("2.2.2", "2.3.0")))
+        assertEquals(
+            "v4.1.0 → v4.1.1\n电脑端图鉴改版",
+            versionChangeText(VersionChange("4.1.0", "4.1.1"), Content.VERSION_NOTES),
+        )
+        assertEquals(
+            "v4.1.0 → v4.1.1",
+            versionChangeText(VersionChange("4.1.0", "4.1.1")),
+        )
+        assertEquals(
+            "v2.2.2 → v4.0.0",
+            versionChangeText(VersionChange("2.2.2", "4.0.0"), Content.VERSION_NOTES),
+        )
     }
 
     @Test

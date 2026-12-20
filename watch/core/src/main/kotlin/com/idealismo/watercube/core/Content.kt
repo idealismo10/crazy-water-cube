@@ -120,6 +120,30 @@ fun mythEntries(config: GameConfig): List<CodexEntry> = config.codex?.myths ?: e
 /** 特殊产物定义（不存在返回 null） */
 fun specialProduct(id: String?): SpecialProduct? = if (id == null) null else Content.PRODUCTS[id]
 
+/* ------------------------------------------------------------------ */
+/* v4.1.0 抽取权重：已收录降权（规则一）+ 伙伴加权（规则二）             */
+/* ------------------------------------------------------------------ */
+
+/** 词条的基础权重（没写 weight 或写坏时按 1），与 TS baseWeightOf 一致 */
+fun baseWeightOf(entry: CodexEntry): Double = if (entry.weight > 0) entry.weight else 1.0
+
+/**
+ * 规则一 + 规则二合成后的抽取权重：
+ * - 已收录：base × COLLECTED_FACTOR，且不低于 MIN_WEIGHT
+ * - 被需要（它的伙伴在棋盘上）：取 max(当前权重, base × PARTNER_BOOST)，不相乘
+ * - 最后封顶 WEIGHT_CAP
+ */
+fun weightOf(
+    entry: CodexEntry,
+    collected: Set<String>,
+    wanted: Set<String>,
+): Double {
+    val base = baseWeightOf(entry)
+    var weight = if (entry.id in collected) maxOf(Content.MIN_WEIGHT, base * Content.COLLECTED_FACTOR) else base
+    if (entry.id in wanted) weight = maxOf(weight, base * Content.PARTNER_BOOST)
+    return minOf(weight, Content.WEIGHT_CAP)
+}
+
 /** 这个等级是不是「随机词条级」 */
 fun isCodexRank(config: GameConfig, rank: Int): Boolean =
     config.codex != null && rank == config.codexRank

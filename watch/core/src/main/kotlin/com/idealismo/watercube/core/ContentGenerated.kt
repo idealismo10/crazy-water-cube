@@ -5,11 +5,20 @@ package com.idealismo.watercube.core
 
 object Content {
     const val GAME_NAME: String = "疯狂水立方"
-    const val GAME_VERSION: String = "3.4.0"
+    const val GAME_VERSION: String = "4.1.1"
     const val GAME_TAGLINE: String = "军 → 赢² → 水³ → Lec → OLD FIVE"
     const val LEGACY_VERSION: String = "2.2.2"
     const val ABOUT_TEXT: String = "疯狂水立方是一款水主题的 2048 合成小游戏：在 4×4 棋盘上上下左右滑动（手机直接滑，电脑用方向键或 WASD），两枚相同的方块相碰就合成更高一级，从「军」一路合到 OLD FIVE，每次合成都加分。\n\n合出 OLD FIVE 只是假通关——词条之间还藏着特殊组合，真正的结局等你自己试出来。词条级方块可以互相合成，触发图鉴收录；稀有度（稀有 / 传说 / 传奇）只影响出现概率与光效，不限制配对，特殊组合还会带来限时得分加成，多个加成乘算叠加。\n\n图鉴收录跨局累积，重新开局不会清空；收集进度、剩下的悬念都放在图鉴里。最多可撤销 20 步；棋局、最高分和外观偏好都保存在本机。\n\n整个游戏是一个单文件网页，断网也能玩，微信里点开即开。"
     const val SAVE_CODE_PREFIX: String = "JWC1."
+    const val COLLECTED_FACTOR: Double = 0.45
+    const val MIN_WEIGHT: Double = 0.15
+    const val PARTNER_BOOST: Double = 3.0
+    const val WEIGHT_CAP: Double = 8.0
+
+    val VERSION_NOTES: Map<String, String> = mapOf(
+        "4.1.0" to "机制优化",
+        "4.1.1" to "电脑端图鉴改版",
+    )
 
     val TIERS: List<Tier> = listOf(
         Tier(id = "jun", label = "军", sup = null, name = "军", points = 2, latin = false),

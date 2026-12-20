@@ -202,7 +202,7 @@ class EngineTest {
         assertEquals("yanzi", weighted.codexDraws[0].entryId)
 
         val anyPair = move(
-            board(listOf(5 to "sui", 5 to "ji", null, null)),
+            board(listOf(5 to "bayi", 5 to "ji", null, null)),
             Direction.LEFT,
             config,
             fixedRng(0.43),
